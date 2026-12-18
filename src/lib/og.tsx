@@ -88,13 +88,14 @@ export function OgCard({ kicker, title, footer }: OgCardProps) {
         />
       ))}
 
+      {/* Moldura à direita: termina acima da linha de baixo, onde fica o endereço. */}
       <div
         style={{
           position: "absolute",
-          right: 64,
-          top: 85,
-          width: 360,
-          height: 460,
+          right: 72,
+          top: 64,
+          width: 328,
+          height: 420,
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
@@ -102,13 +103,17 @@ export function OgCard({ kicker, title, footer }: OgCardProps) {
           borderRadius: 28,
         }}
       >
-        <Glyph size={300} color="rgba(255,255,255,0.16)" />
+        <Glyph size={260} color="rgba(255,255,255,0.16)" />
       </div>
 
+      {/* Satori não aceita `inset`: os quatro lados precisam ser explícitos. */}
       <div
         style={{
           position: "absolute",
-          inset: 0,
+          top: 0,
+          right: 0,
+          bottom: 0,
+          left: 0,
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
@@ -148,7 +153,7 @@ export function OgCard({ kicker, title, footer }: OgCardProps) {
         </div>
 
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end" }}>
-          <div style={{ fontSize: 24, color: "rgba(255,255,255,0.85)", maxWidth: 640 }}>{footer}</div>
+          <div style={{ fontSize: 24, color: "rgba(255,255,255,0.85)", maxWidth: 600 }}>{footer}</div>
           <div
             style={{
               fontFamily: "Martian Mono",
