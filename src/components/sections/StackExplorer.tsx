@@ -13,7 +13,7 @@ type StackExplorerProps = {
 };
 
 const groupLabel: Record<SkillGroup, string> = {
-  salesforce: "Ecossistema Salesforce",
+  salesforce: "Salesforce",
   fundamentos: "Fundamentos",
 };
 
@@ -28,7 +28,12 @@ export function StackExplorer({ layers, filters }: StackExplorerProps) {
     <div className="mt-16 grid gap-12 lg:mt-24 lg:grid-cols-12 lg:gap-8">
       <div className="lg:col-span-5">
         <div className="lg:sticky lg:top-28">
-          <div role="group" aria-label="Filtrar tecnologias" className="inline-flex flex-wrap gap-1 rounded-[1.5rem] border border-rule bg-sheet p-1">
+          {/* Uma linha só: em telas estreitas o texto encolhe; se ainda faltar espaço, rola. */}
+          <div
+            role="group"
+            aria-label="Filtrar tecnologias"
+            className="inline-flex max-w-full gap-1 overflow-x-auto rounded-[1.5rem] border border-rule bg-sheet p-1 [scrollbar-width:none]"
+          >
             {filters.map((item) => {
               const selected = filter === item.id;
               return (
@@ -38,7 +43,7 @@ export function StackExplorer({ layers, filters }: StackExplorerProps) {
                   aria-pressed={selected}
                   onClick={() => setFilter(item.id)}
                   className={cn(
-                    "relative h-10 rounded-full px-4 text-[0.9rem] font-[560] font-wide transition-colors duration-200",
+                    "relative h-10 shrink-0 rounded-full px-3 text-[0.84rem] font-[560] font-wide whitespace-nowrap transition-colors duration-200 max-[21.25rem]:px-2 max-[21.25rem]:text-[0.8rem] sm:px-4 sm:text-[0.9rem]",
                     selected ? "text-paper" : "text-steel hover:text-graphite",
                   )}
                 >
@@ -127,7 +132,7 @@ export function StackExplorer({ layers, filters }: StackExplorerProps) {
 }
 
 /* Isometric stack: one plate per layer, top layer drawn last. */
-const CX = 150;
+const CX = 124;
 const HALF_W = 118;
 const HALF_H = 59;
 const THICK = 10;
@@ -151,7 +156,7 @@ function StackDiagram({
   const order = layers.map((layer, index) => ({ layer, index })).reverse();
 
   return (
-    <svg viewBox={`0 0 460 ${height}`} className={className} aria-hidden="true" focusable="false">
+    <svg viewBox={`0 0 470 ${height}`} className={className} aria-hidden="true" focusable="false">
       {order.map(({ layer, index }) => {
         const y = TOP + index * STEP;
         const active = focused === layer.id;

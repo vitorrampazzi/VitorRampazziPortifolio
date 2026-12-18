@@ -152,6 +152,9 @@
 @utility text-spec {
   font-family: var(--font-mono);
   font-size: 0.6875rem;
+  /* Martian Mono é variável: sem isso, herda peso e largura do título em volta. */
+  font-weight: 400;
+  font-stretch: 100%;
   line-height: 1.45;
   letter-spacing: 0;
 }

@@ -66,6 +66,6 @@ export const skillLayers: SkillLayer[] = [
 
 export const skillFilters: { id: "todas" | SkillGroup; label: string }[] = [
   { id: "todas", label: "Todas" },
-  { id: "salesforce", label: "Ecossistema Salesforce" },
+  { id: "salesforce", label: "Salesforce" },
   { id: "fundamentos", label: "Fundamentos" },
 ];

@@ -113,11 +113,13 @@ export default async function ProjectPage({ params }: PageProps<"/projetos/[slug
               </div>
             </div>
 
-            <dl className="mt-14 grid grid-cols-2 border-l border-t border-rule-strong md:grid-cols-[repeat(auto-fit,minmax(11rem,1fr))]">
+            {/* Flex com quebra: cada célula cresce até caber a maior palavra (ex.: o endereço)
+                sem passar da largura da tela. */}
+            <dl className="mt-14 flex flex-wrap border-l border-t border-rule-strong">
               {sheet.map((item) => (
-                <div key={item.label} className="border-b border-r border-rule-strong p-4 lg:p-5">
+                <div key={item.label} className="max-w-full grow basis-32 border-b border-r border-rule-strong p-4 lg:p-5">
                   <dt className="text-sm text-steel">{item.label}</dt>
-                  <dd className="mt-1.5 font-[600] font-wide leading-snug">{item.value}</dd>
+                  <dd className="mt-1.5 font-[600] font-wide leading-snug wrap-break-word">{item.value}</dd>
                 </div>
               ))}
             </dl>
