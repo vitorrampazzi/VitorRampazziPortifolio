@@ -2,6 +2,8 @@
 
 Site pessoal de Vitor Rampazzi: quem sou, trajetória, tecnologias, projetos e contato.
 
+No ar em <https://vitor-rampazzi.vercel.app>.
+
 A identidade parte da ideia de **planta e produto**: o papel claro é o produto pronto, o azul-cobalto é a estrutura por trás dele. No hero, a página nasce como planta técnica e vira produto; a lente que segue o cursor (ou o botão "Mostrar estrutura", no celular e no teclado) revela a estrutura de novo.
 
 ## Stack
