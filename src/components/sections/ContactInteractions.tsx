@@ -48,7 +48,7 @@ export function ContactLight() {
       className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-700"
       style={{
         background:
-          "radial-gradient(38rem circle at var(--mx, 50%) var(--my, 50%), rgb(255 255 255 / 0.14), transparent 62%)",
+          "radial-gradient(38rem circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--ediv-accent) 14%, transparent), transparent 62%)",
       }}
     />
   );
@@ -76,7 +76,7 @@ export function CopyEmailButton({ email }: { email: string }) {
     <button
       type="button"
       onClick={copy}
-      className="relative z-[1] inline-flex h-10 shrink-0 items-center gap-2 rounded-full border border-white/40 px-4 text-sm font-[580] font-wide transition-colors hover:bg-white/10"
+      className="relative z-[1] inline-flex h-10 shrink-0 items-center gap-2 rounded-full border border-ediv-border px-4 text-sm font-[580] font-wide transition-colors hover:bg-ediv-hover"
     >
       {copied ? <Check aria-hidden className="size-4" /> : <Copy aria-hidden className="size-4" strokeWidth={1.75} />}
       <span aria-live="polite">{copied ? "Copiado" : "Copiar"}</span>

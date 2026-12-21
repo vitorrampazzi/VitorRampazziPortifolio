@@ -1,0 +1,67 @@
+/*
+  Tokens de cor da Escola do Dividendo, para o portfólio.
+  Fonte: PALETA-ESCOLA.md (levantamento de 21/12/2026 sobre origin/main, commit 927979c),
+  que lê evorix-finance/src/index.css. Valores copiados sem alteração.
+  Fora desta cópia, de propósito: --ediv-active, --ediv-selection e --ediv-glass-opacity
+  (sem uso no código da Escola) e as cores --fmk-* (só da página de pesquisa de empresa).
+*/
+
+:root {
+  --ediv-canvas: #ffffff;
+  --ediv-surface: #ffffff;
+  --ediv-inset: #edf1ee;
+  --ediv-deep: #e5ebe7;
+  --ediv-line: #c9d3cd;
+  --ediv-border: #b6c4bc;
+  --ediv-control-border: #667e73;
+  --ediv-text: #182a26;
+  --ediv-muted: #4b625a;
+  --ediv-accent: #22675c;
+  --ediv-green: #246c4b;
+  --ediv-red: #ad3244;
+  --ediv-primary: #28665f;
+  --ediv-primary-hover: #20564f;
+  --ediv-on-accent: #ffffff;
+  --ediv-hover: rgb(24 70 56 / 5%);
+  --ediv-subtle: rgb(24 70 56 / 3%);
+  --ediv-raised: #e2eae5;
+  --ediv-chrome: rgb(255 255 255 / 97%);
+  --ediv-graphic-surface: #e2eee8;
+}
+
+/* Tema escuro: só vale se o portfólio adotar tema escuro (decisão do dono). */
+[data-theme="dark"] {
+  --ediv-canvas: #1c2025;
+  --ediv-surface: #242a30;
+  --ediv-inset: #20262b;
+  --ediv-deep: #181d21;
+  --ediv-line: rgb(255 255 255 / 10%);
+  --ediv-border: #394149;
+  --ediv-control-border: #7b8990;
+  --ediv-text: #f2f3f4;
+  --ediv-muted: #bcc6cd;
+  --ediv-accent: #a9d9d1;
+  --ediv-green: #95ccb4;
+  --ediv-red: #f298a0;
+  --ediv-primary: #28665f;
+  --ediv-primary-hover: #34776f;
+  --ediv-on-accent: #142923;
+  --ediv-hover: rgb(255 255 255 / 5%);
+  --ediv-subtle: rgb(255 255 255 / 3%);
+  --ediv-raised: #343e45;
+  --ediv-chrome: rgb(32 38 43 / 97%);
+  --ediv-graphic-surface: #263c3e;
+}
+
+/* Contraste alto, como na Escola. */
+@media (prefers-contrast: more) {
+  :root {
+    --ediv-line: #667e73;
+    --ediv-border: #667e73;
+    --ediv-muted: #354c42;
+  }
+  [data-theme="dark"] {
+    --ediv-line: #7b8990;
+    --ediv-muted: #e0e5e8;
+  }
+}

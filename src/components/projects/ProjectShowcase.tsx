@@ -35,23 +35,23 @@ export function ProjectShowcase({ project }: { project: Project }) {
       <div className="lg:col-span-5 lg:pl-6">
         <Reveal>
           <ul className="flex flex-wrap items-center gap-2 text-sm">
-            <li className="rounded-full border border-rule-strong px-3 py-1">{project.type}</li>
+            <li className="rounded-full border border-ediv-border px-3 py-1">{project.type}</li>
             {project.status ? (
-              <li className="inline-flex items-center gap-2 rounded-full bg-paper px-3 py-1">
-                <span aria-hidden className="size-1.5 rounded-full bg-cobalt" />
+              <li className="inline-flex items-center gap-2 rounded-full bg-ediv-canvas px-3 py-1">
+                <span aria-hidden className="size-1.5 rounded-full bg-ediv-accent" />
                 {project.status}
               </li>
             ) : null}
-            {project.year ? <li className="px-1 text-steel">{project.year}</li> : null}
+            {project.year ? <li className="px-1 text-ediv-muted">{project.year}</li> : null}
           </ul>
           <h3 id={titleId} className="mt-6 text-[clamp(2rem,1.45rem+2.1vw,3.25rem)] font-[560] font-wide leading-[1.02] tracking-[-0.03em]">
             {project.name}
           </h3>
-          <p className="mt-5 text-lead text-steel">{project.summary}</p>
+          <p className="mt-5 text-lead text-ediv-muted">{project.summary}</p>
         </Reveal>
 
         <Reveal delay={0.08}>
-          <dl className="mt-10 divide-y divide-rule border-y border-rule">
+          <dl className="mt-10 divide-y divide-ediv-line border-y border-ediv-line">
             <CaseRow label="Contexto">{project.context}</CaseRow>
             <CaseRow label="Problema">{project.problem}</CaseRow>
             <CaseRow label="Minha participação">{project.role}</CaseRow>
@@ -61,7 +61,7 @@ export function ProjectShowcase({ project }: { project: Project }) {
         <Reveal delay={0.12}>
           <ul aria-label="Tecnologias" className="mt-8 flex flex-wrap gap-2">
             {project.stack.map((item) => (
-              <li key={item} className="rounded-full bg-paper px-3 py-1 text-sm">
+              <li key={item} className="rounded-full bg-ediv-canvas px-3 py-1 text-sm">
                 {item}
               </li>
             ))}
@@ -98,7 +98,7 @@ function CaseRow({ label, children }: { label: string; children: string }) {
   return (
     <div className="grid gap-1.5 py-5 sm:grid-cols-[9.5rem_1fr] sm:gap-4">
       <dt className="text-[0.95rem] font-[620] font-wide">{label}</dt>
-      <dd className="text-[0.98rem] text-steel">{children}</dd>
+      <dd className="text-[0.98rem] text-ediv-muted">{children}</dd>
     </div>
   );
 }

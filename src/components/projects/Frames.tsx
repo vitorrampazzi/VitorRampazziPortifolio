@@ -24,18 +24,18 @@ export function BrowserFrame({ image, address, sizes, preload, scrollOnHover, cl
   return (
     <div
       className={cn(
-        "overflow-hidden rounded-[1rem] border border-rule-strong bg-white shadow-[0_40px_80px_-48px_rgb(19_21_26/0.55)] lg:rounded-[1.25rem]",
+        "overflow-hidden rounded-[1rem] border border-ediv-border bg-ediv-surface shadow-[0_40px_80px_-48px_color-mix(in_srgb,var(--ediv-text)_55%,transparent)] lg:rounded-[1.25rem]",
         className,
       )}
     >
-      <div className="flex h-9 items-center border-b border-rule bg-sheet px-3 lg:h-10">
+      <div className="flex h-9 items-center border-b border-ediv-line bg-ediv-inset px-3 lg:h-10">
         {address ? (
-          <span className="mx-auto flex h-6 max-w-[70%] items-center truncate rounded-full bg-paper px-3 text-[0.72rem] text-steel">
+          <span className="mx-auto flex h-6 max-w-[70%] items-center truncate rounded-full bg-ediv-canvas px-3 text-[0.72rem] text-ediv-muted">
             {address}
           </span>
         ) : null}
       </div>
-      <div className="relative aspect-[16/10] overflow-hidden bg-white">
+      <div className="relative aspect-[16/10] overflow-hidden bg-ediv-surface">
         <div
           className={cn(
             "absolute inset-x-0 top-0",
@@ -68,8 +68,8 @@ type PhoneFrameProps = {
 
 export function PhoneFrame({ image, sizes, className }: PhoneFrameProps) {
   return (
-    <div className={cn("rounded-[1.6rem] bg-graphite p-[5px] shadow-[0_40px_60px_-36px_rgb(19_21_26/0.7)]", className)}>
-      <div className="relative aspect-[390/844] overflow-hidden rounded-[1.3rem] bg-white">
+    <div className={cn("rounded-[1.6rem] bg-ediv-text p-[5px] shadow-[0_40px_60px_-36px_color-mix(in_srgb,var(--ediv-text)_70%,transparent)]", className)}>
+      <div className="relative aspect-[390/844] overflow-hidden rounded-[1.3rem] bg-ediv-surface">
         <Image src={image.src} alt={image.alt} fill sizes={sizes} quality={85} className="object-cover object-top" />
       </div>
     </div>

@@ -8,11 +8,11 @@ const base =
   "group/button relative inline-flex h-12 shrink-0 items-center justify-center gap-2.5 rounded-full text-[0.95rem] font-[580] font-wide tracking-[-0.005em] transition-[background-color,color,border-color,transform] duration-300 ease-out active:scale-[0.98]";
 
 const variants: Record<Variant, string> = {
-  primary: "px-5 sm:px-6 bg-graphite text-paper hover:bg-cobalt",
-  secondary: "px-5 sm:px-6 border border-rule-strong text-graphite hover:border-graphite hover:bg-sheet",
-  inverse: "px-5 sm:px-6 bg-white text-cobalt hover:bg-frost",
-  "outline-inverse": "px-5 sm:px-6 border border-white/45 text-white hover:border-white hover:bg-white/10",
-  text: "px-2 text-graphite underline decoration-rule-strong decoration-1 underline-offset-[6px] hover:decoration-graphite",
+  primary: "px-5 sm:px-6 bg-ediv-primary text-ediv-on-accent hover:bg-ediv-primary-hover",
+  secondary: "px-5 sm:px-6 border border-ediv-border text-ediv-text hover:border-ediv-control-border hover:bg-ediv-canvas",
+  inverse: "px-5 sm:px-6 bg-ediv-primary text-ediv-on-accent hover:bg-ediv-primary-hover",
+  "outline-inverse": "px-5 sm:px-6 border border-ediv-border text-ediv-text hover:border-ediv-control-border hover:bg-ediv-hover",
+  text: "px-2 text-ediv-text underline decoration-ediv-border decoration-1 underline-offset-[6px] hover:decoration-ediv-control-border",
 };
 
 type ButtonLinkProps = {
@@ -86,18 +86,18 @@ export function ButtonLink({
 
 /** Same box as ButtonLink, drawn as a blueprint: dashed outline, no fill. */
 const ghostVariants: Record<Variant, string> = {
-  primary: "px-5 sm:px-6 outline outline-1 -outline-offset-1 outline-dashed outline-white/85",
-  secondary: "px-5 sm:px-6 border border-dashed border-white/70",
-  inverse: "px-5 sm:px-6 outline outline-1 -outline-offset-1 outline-dashed outline-white/85",
-  "outline-inverse": "px-5 sm:px-6 border border-dashed border-white/70",
-  text: "px-2 underline decoration-dashed decoration-white/60 decoration-1 underline-offset-[6px]",
+  primary: "px-5 sm:px-6 outline outline-1 -outline-offset-1 outline-dashed outline-ediv-accent/85",
+  secondary: "px-5 sm:px-6 border border-dashed border-ediv-accent/70",
+  inverse: "px-5 sm:px-6 outline outline-1 -outline-offset-1 outline-dashed outline-ediv-accent/85",
+  "outline-inverse": "px-5 sm:px-6 border border-dashed border-ediv-accent/70",
+  text: "px-2 underline decoration-dashed decoration-ediv-accent/60 decoration-1 underline-offset-[6px]",
 };
 
 type ButtonGhostProps = Pick<ButtonLinkProps, "children" | "variant" | "className" | "icon" | "trailingIcon">;
 
 export function ButtonGhost({ children, variant = "primary", className, icon, trailingIcon }: ButtonGhostProps) {
   return (
-    <span className={cn(base, "text-white", ghostVariants[variant], className)}>
+    <span className={cn(base, "text-ediv-text", ghostVariants[variant], className)}>
       {icon ? <span className="flex size-[1.1rem] items-center justify-center">{icon}</span> : null}
       <span>{children}</span>
       {trailingIcon ? <span className="flex size-[1.1rem] items-center justify-center">{trailingIcon}</span> : null}

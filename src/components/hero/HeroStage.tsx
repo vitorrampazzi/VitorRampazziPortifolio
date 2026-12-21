@@ -150,7 +150,7 @@ export function StructureToggle() {
       role="switch"
       aria-checked={on}
       onClick={toggle}
-      className="group inline-flex items-center gap-3 rounded-full bg-paper py-1 pl-1 pr-3 text-[0.95rem] font-[580] font-wide"
+      className="group inline-flex items-center gap-3 rounded-full bg-ediv-canvas py-1 pl-1 pr-3 text-[0.95rem] font-[580] font-wide"
     >
       <SwitchTrack on={on} />
       Mostrar estrutura
@@ -176,16 +176,16 @@ function SwitchTrack({ on, ghost = false }: { on: boolean; ghost?: boolean }) {
       className={cn(
         "relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors duration-300",
         ghost
-          ? "outline outline-1 outline-dashed outline-white/80"
+          ? "outline outline-1 outline-dashed outline-ediv-accent/80"
           : on
-            ? "bg-cobalt"
-            : "bg-rule group-hover:bg-rule-strong",
+            ? "bg-ediv-primary"
+            : "bg-ediv-line group-hover:bg-ediv-border",
       )}
     >
       <span
         className={cn(
           "absolute left-1 size-4 rounded-[0.3rem] transition-transform duration-300 ease-out-expo",
-          ghost ? "outline outline-1 outline-white" : on ? "bg-white" : "bg-graphite",
+          ghost ? "outline outline-1 outline-ediv-accent" : on ? "bg-ediv-on-accent" : "bg-ediv-text",
           on && "translate-x-5",
         )}
       />

@@ -65,7 +65,7 @@ export function ProjectMedia({ project, browser, phone }: ProjectMediaProps) {
           aria-hidden="true"
           style={{ x: labelX, y: labelY }}
           className={cn(
-            "pointer-events-none absolute left-0 top-0 z-10 -translate-x-1/2 -translate-y-1/2 rounded-full bg-cobalt px-4 py-2 text-[0.9rem] font-[580] font-wide whitespace-nowrap text-white shadow-[0_12px_30px_-12px_rgb(14_35_144/0.8)] transition-[opacity,scale] duration-300 ease-out-expo",
+            "pointer-events-none absolute left-0 top-0 z-10 -translate-x-1/2 -translate-y-1/2 rounded-full bg-ediv-primary px-4 py-2 text-[0.9rem] font-[580] font-wide whitespace-nowrap text-ediv-on-accent shadow-[0_12px_30px_-12px_color-mix(in_srgb,var(--ediv-primary-hover)_80%,transparent)] transition-[opacity,scale] duration-300 ease-out-expo",
             hovering ? "scale-100 opacity-100" : "scale-50 opacity-0",
           )}
         >

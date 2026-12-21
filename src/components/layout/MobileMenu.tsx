@@ -74,7 +74,7 @@ export function MobileMenu({ open, onClose, isHome, active }: MobileMenuProps) {
           aria-modal="true"
           aria-label="Menu"
           data-surface="blueprint"
-          className="bg-blueprint fixed inset-0 z-[60] flex flex-col overflow-y-auto text-white lg:hidden"
+          className="bg-blueprint fixed inset-0 z-[60] flex flex-col overflow-y-auto text-ediv-text lg:hidden"
           initial={{ clipPath: "inset(0 0 100% 0)" }}
           animate={{ clipPath: "inset(0 0 0% 0)" }}
           exit={{ clipPath: "inset(0 0 100% 0)", transition: { duration: 0.45, ease } }}
@@ -88,7 +88,7 @@ export function MobileMenu({ open, onClose, isHome, active }: MobileMenuProps) {
             <button
               type="button"
               onClick={onClose}
-              className="inline-flex h-10 items-center gap-2 rounded-full border border-white/40 px-4 text-[0.95rem] font-[580] font-wide transition-colors hover:bg-white/10"
+              className="inline-flex h-10 items-center gap-2 rounded-full border border-ediv-border px-4 text-[0.95rem] font-[580] font-wide transition-colors hover:bg-ediv-hover"
             >
               <X aria-hidden className="size-4" strokeWidth={1.75} />
               Fechar
@@ -100,14 +100,14 @@ export function MobileMenu({ open, onClose, isHome, active }: MobileMenuProps) {
               {sections.map((section, index) => {
                 const isActive = active === section.id;
                 const className =
-                  "group flex items-center gap-4 border-b border-white/20 py-4 text-[clamp(2rem,1.4rem+3vw,3rem)] font-[560] font-wide leading-none tracking-[-0.03em]";
+                  "group flex items-center gap-4 border-b border-ediv-line py-4 text-[clamp(2rem,1.4rem+3vw,3rem)] font-[560] font-wide leading-none tracking-[-0.03em]";
                 const content = (
                   <>
                     <span
                       aria-hidden
                       className={cn(
-                        "size-2.5 shrink-0 border border-white transition-colors",
-                        isActive ? "bg-white" : "bg-transparent group-hover:bg-white/40",
+                        "size-2.5 shrink-0 border border-ediv-accent transition-colors",
+                        isActive ? "bg-ediv-accent" : "bg-transparent group-hover:bg-ediv-accent/40",
                       )}
                     />
                     {section.label}
@@ -156,7 +156,7 @@ function SocialLink({ href, label, icon }: { href: string; label: string; icon: 
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      className="inline-flex h-11 items-center gap-2.5 rounded-full border border-white/40 px-5 text-[0.95rem] font-[580] font-wide transition-colors hover:bg-white/10"
+      className="inline-flex h-11 items-center gap-2.5 rounded-full border border-ediv-border px-5 text-[0.95rem] font-[580] font-wide transition-colors hover:bg-ediv-hover"
     >
       {icon}
       {label}

@@ -49,7 +49,7 @@ const anchors: [number, number][] = [
 
 /**
  * The monogram as a technical drawing: glyph body, centerlines, guides,
- * construction circle and anchor points. Meant for cobalt backgrounds.
+ * construction circle and anchor points. Meant for the blueprint surface.
  */
 export function MonogramConstruction({ className }: { className?: string }) {
   return (
@@ -60,11 +60,11 @@ export function MonogramConstruction({ className }: { className?: string }) {
       aria-hidden="true"
       focusable="false"
     >
-      <g fill="#fff" opacity="0.16">
+      <g className="fill-ediv-accent" opacity="0.16">
         <MonogramGlyph />
       </g>
 
-      <g stroke="#fff" strokeOpacity="0.38" strokeDasharray="1 1.4" vectorEffect="non-scaling-stroke">
+      <g className="stroke-ediv-accent" strokeOpacity="0.38" strokeDasharray="1 1.4" vectorEffect="non-scaling-stroke">
         <line x1="2" y1="12" x2="62" y2="12" vectorEffect="non-scaling-stroke" />
         <line x1="2" y1="32" x2="62" y2="32" vectorEffect="non-scaling-stroke" />
         <line x1="2" y1="52" x2="62" y2="52" vectorEffect="non-scaling-stroke" />
@@ -72,7 +72,7 @@ export function MonogramConstruction({ className }: { className?: string }) {
         <circle cx="40" cy="23.25" r="8.75" vectorEffect="non-scaling-stroke" />
       </g>
 
-      <g stroke="#fff" strokeWidth="1" vectorEffect="non-scaling-stroke">
+      <g className="stroke-ediv-accent" strokeWidth="1" vectorEffect="non-scaling-stroke">
         <line x1="13" y1="12" x2="28" y2="52" vectorEffect="non-scaling-stroke" />
         <line x1="28" y1="12" x2="28" y2="52" vectorEffect="non-scaling-stroke" />
         <path d="M28 14.5H40A8.75 8.75 0 0 1 40 32H28" vectorEffect="non-scaling-stroke" />
@@ -81,25 +81,25 @@ export function MonogramConstruction({ className }: { className?: string }) {
         <line x1="40" y1="32" x2="44.8" y2="32" strokeOpacity="0.6" vectorEffect="non-scaling-stroke" />
       </g>
 
-      <g fill="#fff">
+      <g className="fill-ediv-accent">
         <circle cx="44.8" cy="14.5" r="0.6" />
         <circle cx="44.8" cy="32" r="0.6" />
       </g>
 
-      <g fill="var(--color-cobalt)" stroke="#fff" strokeWidth="1" vectorEffect="non-scaling-stroke">
+      <g className="fill-ediv-graphic-surface stroke-ediv-accent" strokeWidth="1" vectorEffect="non-scaling-stroke">
         {anchors.map(([x, y]) => (
           <rect key={`${x}-${y}`} x={x - 0.85} y={y - 0.85} width="1.7" height="1.7" vectorEffect="non-scaling-stroke" />
         ))}
       </g>
 
-      <g stroke="#fff" strokeOpacity="0.7" vectorEffect="non-scaling-stroke">
+      <g className="stroke-ediv-accent" strokeOpacity="0.7" vectorEffect="non-scaling-stroke">
         <line x1="5" y1="12" x2="5" y2="52" vectorEffect="non-scaling-stroke" />
         <line x1="3.8" y1="12" x2="6.2" y2="12" vectorEffect="non-scaling-stroke" />
         <line x1="3.8" y1="52" x2="6.2" y2="52" vectorEffect="non-scaling-stroke" />
         <line x1="40" y1="23.25" x2="46.2" y2="29.4" strokeDasharray="0.8 0.8" vectorEffect="non-scaling-stroke" />
       </g>
 
-      <g fill="#fff" fillOpacity="0.85" fontFamily="var(--font-mono), monospace" fontSize="2.1">
+      <g className="fill-ediv-muted" fontFamily="var(--font-mono), monospace" fontSize="2.1">
         <text x="2.2" y="33.2" transform="rotate(-90 2.2 33.2)" textAnchor="middle">
           40
         </text>

@@ -1,28 +1,42 @@
 @import "tailwindcss";
+@import "../styles/ediv-tokens.css";
 
 /* ==========================================================================
    Tokens
-   Paper surfaces carry the finished product; cobalt marks the blueprint,
-   the structure underneath. Cobalt is never decoration.
+   Canvas and surface carry the finished product; the accent marks the
+   blueprint, the structure underneath. The accent is never decoration.
+   Values live in src/styles/ediv-tokens.css (copy of the Escola palette).
    ========================================================================== */
 
 @theme {
-  --color-paper: #edeff2;
-  --color-sheet: #f7f8fa;
-  --color-graphite: #13151a;
-  --color-steel: #5b6271;
-  --color-rule: #d2d6dd;
-  --color-rule-strong: #b6bcc7;
-  --color-cobalt: #2142f2;
-  --color-cobalt-deep: #0e2390;
-  --color-cobalt-night: #0a1660;
-  --color-frost: #c8d3ff;
+  --color-*: initial;
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-in-out-quart: cubic-bezier(0.76, 0, 0.24, 1);
 }
 
 @theme inline {
+  --color-ediv-canvas: var(--ediv-canvas);
+  --color-ediv-surface: var(--ediv-surface);
+  --color-ediv-inset: var(--ediv-inset);
+  --color-ediv-deep: var(--ediv-deep);
+  --color-ediv-line: var(--ediv-line);
+  --color-ediv-border: var(--ediv-border);
+  --color-ediv-control-border: var(--ediv-control-border);
+  --color-ediv-text: var(--ediv-text);
+  --color-ediv-muted: var(--ediv-muted);
+  --color-ediv-accent: var(--ediv-accent);
+  --color-ediv-green: var(--ediv-green);
+  --color-ediv-red: var(--ediv-red);
+  --color-ediv-primary: var(--ediv-primary);
+  --color-ediv-primary-hover: var(--ediv-primary-hover);
+  --color-ediv-on-accent: var(--ediv-on-accent);
+  --color-ediv-hover: var(--ediv-hover);
+  --color-ediv-subtle: var(--ediv-subtle);
+  --color-ediv-raised: var(--ediv-raised);
+  --color-ediv-chrome: var(--ediv-chrome);
+  --color-ediv-graphic-surface: var(--ediv-graphic-surface);
+
   --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-martian), ui-monospace, SFMono-Regular, Menlo, monospace;
 }
@@ -59,13 +73,13 @@
     scroll-behavior: smooth;
     scroll-padding-top: 5.5rem;
     -webkit-text-size-adjust: 100%;
-    background: var(--color-paper);
+    background: var(--ediv-canvas);
   }
 
   body {
     min-height: 100dvh;
-    background: var(--color-paper);
-    color: var(--color-graphite);
+    background: var(--ediv-canvas);
+    color: var(--ediv-text);
     font-size: 1.0625rem;
     line-height: 1.6;
     font-synthesis: none;
@@ -81,17 +95,13 @@
   }
 
   ::selection {
-    background: var(--color-cobalt);
-    color: #fff;
+    background: var(--ediv-primary);
+    color: var(--ediv-on-accent);
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-cobalt);
+    outline: 2px solid var(--ediv-accent);
     outline-offset: 3px;
-  }
-
-  [data-surface="blueprint"] :focus-visible {
-    outline-color: #fff;
   }
 
   h1,
@@ -160,12 +170,12 @@
 }
 
 @utility bg-blueprint {
-  background-color: var(--color-cobalt);
+  background-color: var(--ediv-graphic-surface);
   background-image:
-    linear-gradient(rgb(255 255 255 / 0.14) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(255 255 255 / 0.14) 1px, transparent 1px),
-    linear-gradient(rgb(255 255 255 / 0.06) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(255 255 255 / 0.06) 1px, transparent 1px);
+    linear-gradient(color-mix(in srgb, var(--ediv-accent) 14%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--ediv-accent) 14%, transparent) 1px, transparent 1px),
+    linear-gradient(color-mix(in srgb, var(--ediv-accent) 6%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--ediv-accent) 6%, transparent) 1px, transparent 1px);
   background-size:
     120px 120px,
     120px 120px,
@@ -266,7 +276,7 @@
   z-index: 2;
   overflow: hidden;
   pointer-events: none;
-  color: #fff;
+  color: var(--ediv-accent);
   -webkit-mask-image:
     linear-gradient(to bottom, transparent var(--scan), #000 var(--scan)),
     radial-gradient(circle var(--lr) at var(--lx) var(--ly), #000 calc(100% - 0.75px), transparent 100%);
@@ -283,10 +293,10 @@
   z-index: 3;
   height: 1px;
   pointer-events: none;
-  background: #fff;
+  background: var(--ediv-accent);
   box-shadow:
-    0 0 0 1px rgb(33 66 242 / 0.55),
-    0 0 32px 6px rgb(33 66 242 / 0.45);
+    0 0 0 1px color-mix(in srgb, var(--ediv-accent) 55%, transparent),
+    0 0 32px 6px color-mix(in srgb, var(--ediv-accent) 45%, transparent);
   opacity: 0;
   transition: opacity 0.25s ease;
 }
@@ -320,11 +330,11 @@
   width: calc(var(--lr) * 2);
   height: calc(var(--lr) * 2);
   translate: calc(var(--lx) - var(--lr)) calc(var(--ly) - var(--lr));
-  border: 1px solid rgb(255 255 255 / 0.95);
+  border: 1px solid color-mix(in srgb, var(--ediv-accent) 95%, transparent);
   border-radius: 9999px;
   box-shadow:
-    0 0 0 1px rgb(33 66 242 / 0.6),
-    0 24px 60px -18px rgb(10 22 96 / 0.55);
+    0 0 0 1px color-mix(in srgb, var(--ediv-accent) 60%, transparent),
+    0 24px 60px -18px color-mix(in srgb, var(--ediv-text) 55%, transparent);
   pointer-events: none;
   opacity: 0;
   transition: opacity 0.3s ease;
@@ -334,7 +344,7 @@
 .hero-lens::after {
   content: "";
   position: absolute;
-  background: rgb(255 255 255 / 0.55);
+  background: color-mix(in srgb, var(--ediv-accent) 55%, transparent);
 }
 
 .hero-lens::before {
@@ -365,8 +375,8 @@
   white-space: nowrap;
   padding: 0.2rem 0.45rem;
   border-radius: 0.25rem;
-  background: var(--color-cobalt-night);
-  color: #fff;
+  background: var(--ediv-text);
+  color: var(--ediv-canvas);
 }
 
 /* Keyboard focus stays visible above the blueprint layer. */
@@ -375,14 +385,10 @@
   z-index: 5;
 }
 
-.hero-stage[data-mode="blueprint"] .hero-surface :focus-visible {
-  outline-color: #fff;
-}
-
 /* Blueprint drawing details */
 .bp-lines {
   border-radius: 2px;
-  background: rgb(255 255 255 / 0.2);
+  background: color-mix(in srgb, var(--ediv-accent) 20%, transparent);
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
 }
@@ -395,23 +401,23 @@
 
 .bp-outline {
   color: transparent;
-  -webkit-text-stroke: 1px rgb(255 255 255 / 0.95);
+  -webkit-text-stroke: 1px color-mix(in srgb, var(--ediv-accent) 95%, transparent);
 }
 
 .bp-word {
-  outline: 1px dashed rgb(255 255 255 / 0.34);
+  outline: 1px dashed color-mix(in srgb, var(--ediv-accent) 34%, transparent);
   outline-offset: -1px;
 }
 
 .bp-box {
-  outline: 1px dashed rgb(255 255 255 / 0.5);
+  outline: 1px dashed color-mix(in srgb, var(--ediv-accent) 50%, transparent);
   outline-offset: 4px;
 }
 
 .bp-spec {
   position: absolute;
   white-space: nowrap;
-  color: rgb(255 255 255 / 0.78);
+  color: var(--ediv-muted);
 }
 
 .hero-stage[data-intro="play"] .bp-enter {
@@ -459,8 +465,8 @@
 }
 
 .timeline-node[data-active] {
-  border-color: var(--color-cobalt);
-  background: var(--color-cobalt);
+  border-color: var(--ediv-accent);
+  background: var(--ediv-accent);
   scale: 1.15;
 }
 

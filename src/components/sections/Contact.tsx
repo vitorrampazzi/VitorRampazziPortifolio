@@ -47,7 +47,7 @@ export function Contact() {
       aria-labelledby="contato-title"
       data-surface="blueprint"
       data-header-theme="blueprint"
-      className="bg-blueprint relative z-10 overflow-hidden text-white"
+      className="bg-blueprint relative z-10 overflow-hidden text-ediv-text"
     >
       <ContactLight />
       <div className="container-site relative py-24 lg:py-40">
@@ -59,31 +59,31 @@ export function Contact() {
               </h2>
             </Reveal>
             <Reveal delay={0.12}>
-              <p className="mt-8 max-w-[40ch] text-lead text-white/80">
+              <p className="mt-8 max-w-[40ch] text-lead text-ediv-muted">
                 Me chame para conversar sobre oportunidades, projetos ou tecnologia.
               </p>
             </Reveal>
           </div>
 
           <div className="lg:col-span-5 lg:self-end">
-            <Reveal variant="line" className="h-px bg-white/35" />
+            <Reveal variant="line" className="h-px bg-ediv-line" />
             <ul>
               {links.map((link, index) => (
-                <Reveal as="li" key={link.label} delay={0.08 + index * 0.06} className="relative border-b border-white/25">
+                <Reveal as="li" key={link.label} delay={0.08 + index * 0.06} className="relative border-b border-ediv-line">
                   <div className="flex items-center gap-4">
                     <a
                       href={link.href}
                       {...(link.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
                       className="group flex min-w-0 flex-1 items-center gap-5 py-6 after:absolute after:inset-0 after:content-['']"
                     >
-                      <span className="flex size-12 shrink-0 items-center justify-center rounded-full border border-white/40 transition-colors duration-300 group-hover:border-white group-hover:bg-white group-hover:text-cobalt">
+                      <span className="flex size-12 shrink-0 items-center justify-center rounded-full border border-ediv-border transition-colors duration-300 group-hover:border-ediv-control-border group-hover:bg-ediv-primary group-hover:text-ediv-on-accent">
                         {link.icon}
                       </span>
                       <span className="min-w-0 flex-1">
                         <span className="block text-[1.35rem] font-[600] font-wide leading-tight tracking-[-0.015em]">
                           {link.label}
                         </span>
-                        <span className="mt-0.5 block truncate text-white/75">{link.detail}</span>
+                        <span className="mt-0.5 block truncate text-ediv-muted">{link.detail}</span>
                       </span>
                       <ArrowUpRight
                         aria-hidden

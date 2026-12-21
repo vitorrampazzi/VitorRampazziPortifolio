@@ -7,7 +7,7 @@ type Rail = { top: number; height: number };
 
 /**
  * Vertical rail drawn from the first to the last `[data-node]` of the list.
- * The cobalt line follows the reading position and lights up each node it reaches.
+ * The accent line follows the reading position and lights up each node it reaches.
  */
 export function TimelineRail({ children, className }: { children: ReactNode; className?: string }) {
   const listRef = useRef<HTMLOListElement>(null);
@@ -52,10 +52,10 @@ export function TimelineRail({ children, className }: { children: ReactNode; cla
         <div
           ref={railRef}
           aria-hidden="true"
-          className="timeline-rail pointer-events-none absolute w-px bg-rule-strong"
+          className="timeline-rail pointer-events-none absolute w-px bg-ediv-border"
           style={{ top: rail.top, height: rail.height }}
         >
-          <motion.div className="absolute inset-0 origin-top bg-cobalt" style={{ scaleY: progress }} />
+          <motion.div className="absolute inset-0 origin-top bg-ediv-accent" style={{ scaleY: progress }} />
         </div>
         <ol ref={listRef} className="relative">
           {children}

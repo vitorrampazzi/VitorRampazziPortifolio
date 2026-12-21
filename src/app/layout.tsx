@@ -7,6 +7,7 @@ import { skillLayers } from "@/content/skills";
 import { site } from "@/content/site";
 import { archivo, martianMono } from "@/lib/fonts";
 import { siteUrl } from "@/lib/site-url";
+import { ediv } from "@/styles/ediv-tokens";
 import "./globals.css";
 
 const defaultTitle = `${site.name} | ${site.role}`;
@@ -46,7 +47,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#edeff2",
+  themeColor: ediv.canvas,
   colorScheme: "light",
 };
 
@@ -88,7 +89,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body>
         <a
           href="#conteudo"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-graphite focus:px-5 focus:py-3 focus:text-paper"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-ediv-primary focus:px-5 focus:py-3 focus:text-ediv-on-accent"
         >
           Pular para o conteúdo
         </a>
