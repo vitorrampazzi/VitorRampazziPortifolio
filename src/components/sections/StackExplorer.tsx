@@ -32,7 +32,7 @@ export function StackExplorer({ layers, filters }: StackExplorerProps) {
           <div
             role="group"
             aria-label="Filtrar tecnologias"
-            className="inline-flex max-w-full gap-1 overflow-x-auto rounded-[1.5rem] border border-rule bg-sheet p-1 [scrollbar-width:none]"
+            className="inline-flex max-w-full gap-1 overflow-x-auto rounded-[1.5rem] border border-ediv-line bg-ediv-inset p-1 [scrollbar-width:none]"
           >
             {filters.map((item) => {
               const selected = filter === item.id;
@@ -44,13 +44,13 @@ export function StackExplorer({ layers, filters }: StackExplorerProps) {
                   onClick={() => setFilter(item.id)}
                   className={cn(
                     "relative h-10 shrink-0 rounded-full px-3 text-[0.84rem] font-[560] font-wide whitespace-nowrap transition-colors duration-200 max-[21.25rem]:px-2 max-[21.25rem]:text-[0.8rem] sm:px-4 sm:text-[0.9rem]",
-                    selected ? "text-paper" : "text-steel hover:text-graphite",
+                    selected ? "text-ediv-text" : "text-ediv-muted hover:text-ediv-text",
                   )}
                 >
                   {selected ? (
                     <motion.span
                       layoutId="stack-filter"
-                      className="absolute inset-0 rounded-full bg-graphite"
+                      className="absolute inset-0 rounded-full bg-ediv-raised"
                       transition={{ type: "spring", stiffness: 420, damping: 38 }}
                     />
                   ) : null}
@@ -60,13 +60,13 @@ export function StackExplorer({ layers, filters }: StackExplorerProps) {
             })}
           </div>
 
-          <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm text-steel">
+          <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm text-ediv-muted">
             <li className="flex items-center gap-2">
-              <span aria-hidden className="size-2 border border-cobalt bg-cobalt" />
+              <span aria-hidden className="size-2 border border-ediv-accent bg-ediv-accent" />
               {groupLabel.salesforce}
             </li>
             <li className="flex items-center gap-2">
-              <span aria-hidden className="size-2 border border-cobalt" />
+              <span aria-hidden className="size-2 border border-ediv-accent" />
               {groupLabel.fundamentos}
             </li>
           </ul>
@@ -81,7 +81,7 @@ export function StackExplorer({ layers, filters }: StackExplorerProps) {
         </div>
       </div>
 
-      <ol className="border-t border-rule-strong lg:col-span-7">
+      <ol className="border-t border-ediv-border lg:col-span-7">
         {layers.map((layer) => (
           <li
             key={layer.id}
@@ -90,13 +90,13 @@ export function StackExplorer({ layers, filters }: StackExplorerProps) {
             onFocus={() => setFocused(layer.id)}
             onBlur={() => setFocused(null)}
             className={cn(
-              "border-b border-rule py-8 transition-opacity duration-300",
+              "border-b border-ediv-line py-8 transition-opacity duration-300",
               layerMatches(layer) ? "opacity-100" : "opacity-45",
             )}
           >
             <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6">
               <h3 className="text-subtitle">{layer.name}</h3>
-              <p className="text-sm text-steel">{layer.description}</p>
+              <p className="text-sm text-ediv-muted">{layer.description}</p>
             </div>
             <ul className="mt-6 grid gap-x-8 gap-y-5 sm:grid-cols-2">
               {layer.skills.map((skill) => {
@@ -109,8 +109,8 @@ export function StackExplorer({ layers, filters }: StackExplorerProps) {
                     <span
                       aria-hidden
                       className={cn(
-                        "mt-[0.55em] size-2 shrink-0 border border-cobalt",
-                        skill.group === "salesforce" && "bg-cobalt",
+                        "mt-[0.55em] size-2 shrink-0 border border-ediv-accent",
+                        skill.group === "salesforce" && "bg-ediv-accent",
                       )}
                     />
                     <div>
@@ -118,7 +118,7 @@ export function StackExplorer({ layers, filters }: StackExplorerProps) {
                         {skill.name}
                         <span className="sr-only">, {groupLabel[skill.group]}</span>
                       </p>
-                      <p className="mt-0.5 text-[0.95rem] leading-snug text-steel">{skill.description}</p>
+                      <p className="mt-0.5 text-[0.95rem] leading-snug text-ediv-muted">{skill.description}</p>
                     </div>
                   </li>
                 );
@@ -162,9 +162,27 @@ function StackDiagram({
         const active = focused === layer.id;
         const match = isMatch(layer);
         const dim = isDim(layer);
-        const top = active ? "var(--color-cobalt)" : match ? "var(--color-frost)" : dim ? "var(--color-paper)" : "var(--color-sheet)";
-        const side = active ? "var(--color-cobalt-deep)" : match ? "#9fb0f7" : dim ? "var(--color-paper)" : "var(--color-rule)";
-        const stroke = active ? "#ffffff" : match ? "var(--color-cobalt)" : dim ? "var(--color-rule-strong)" : "var(--color-steel)";
+        const top = active
+          ? "var(--ediv-primary)"
+          : match
+            ? "var(--ediv-graphic-surface)"
+            : dim
+              ? "var(--ediv-canvas)"
+              : "var(--ediv-inset)";
+        const side = active
+          ? "var(--ediv-primary-hover)"
+          : match
+            ? "var(--ediv-border)"
+            : dim
+              ? "var(--ediv-canvas)"
+              : "var(--ediv-line)";
+        const stroke = active
+          ? "var(--ediv-on-accent)"
+          : match
+            ? "var(--ediv-accent)"
+            : dim
+              ? "var(--ediv-border)"
+              : "var(--ediv-muted)";
         return (
           <motion.g
             key={layer.id}
@@ -207,7 +225,7 @@ function StackDiagram({
                 <path
                   d={`M${CX - HALF_W * 0.55},${y} L${CX},${y + HALF_H * 0.55} L${CX + HALF_W * 0.55},${y} L${CX},${y - HALF_H * 0.55} Z`}
                   fill="none"
-                  stroke="#ffffff"
+                  stroke="var(--ediv-on-accent)"
                   strokeOpacity={0.55}
                   strokeDasharray="3 3"
                 />
@@ -228,7 +246,7 @@ function StackDiagram({
               y1={y}
               x2={CX + HALF_W + 34}
               y2={y}
-              stroke={active ? "var(--color-cobalt)" : "var(--color-rule-strong)"}
+              stroke={active ? "var(--ediv-accent)" : "var(--ediv-border)"}
               strokeDasharray="2 3"
             />
             <rect
@@ -236,15 +254,15 @@ function StackDiagram({
               y={y - 2}
               width={4}
               height={4}
-              fill={active ? "var(--color-cobalt)" : "var(--color-paper)"}
-              stroke={active ? "var(--color-cobalt)" : "var(--color-steel)"}
+              fill={active ? "var(--ediv-accent)" : "var(--ediv-canvas)"}
+              stroke={active ? "var(--ediv-accent)" : "var(--ediv-muted)"}
             />
             <text
               x={CX + HALF_W + 40}
               y={y + 3.5}
               fontSize={10.5}
               fontFamily="var(--font-martian), monospace"
-              fill={active ? "var(--color-cobalt)" : "var(--color-steel)"}
+              fill={active ? "var(--ediv-accent)" : "var(--ediv-muted)"}
             >
               {layer.name.toLowerCase()}
             </text>

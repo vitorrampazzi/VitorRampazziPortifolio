@@ -9,7 +9,7 @@ import { site } from "@/content/site";
 
 export function Projects() {
   return (
-    <section id="projetos" aria-labelledby="projetos-title" className="relative z-10 border-t border-rule bg-sheet">
+    <section id="projetos" aria-labelledby="projetos-title" className="relative z-10 border-t border-ediv-line bg-ediv-inset">
       <div className="container-site py-24 lg:py-36">
         <SectionHeading id="projetos-title" title="Projetos">
           Produtos reais, apresentados com contexto, problema e a minha participação em cada um.
@@ -32,15 +32,15 @@ function NextProjectSlot() {
     <Reveal>
       <div
         data-surface="blueprint"
-        className="bg-blueprint relative overflow-hidden rounded-[1.25rem] px-6 py-10 text-white sm:px-10 lg:px-14 lg:py-14"
+        className="bg-blueprint relative overflow-hidden rounded-[1.25rem] px-6 py-10 text-ediv-text sm:px-10 lg:px-14 lg:py-14"
       >
-        <span aria-hidden className="pointer-events-none absolute inset-3 rounded-[0.9rem] border border-dashed border-white/30" />
+        <span aria-hidden className="pointer-events-none absolute inset-3 rounded-[0.9rem] border border-dashed border-ediv-line" />
         <div className="relative grid gap-8 lg:grid-cols-12 lg:items-end lg:gap-8">
           <div className="lg:col-span-8">
             <h3 className="text-[clamp(1.75rem,1.3rem+1.8vw,2.75rem)] font-[560] font-wide leading-[1.05] tracking-[-0.025em]">
               Novos projetos entram aqui.
             </h3>
-            <p className="mt-4 max-w-[46ch] text-white/80">
+            <p className="mt-4 max-w-[46ch] text-ediv-muted">
               Enquanto isso, você pode acompanhar o que estou publicando no GitHub.
             </p>
           </div>

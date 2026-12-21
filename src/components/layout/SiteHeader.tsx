@@ -91,10 +91,8 @@ export function SiteHeader() {
     menuButtonRef.current?.focus();
   }, []);
 
-  const ctaClassName = cn(
-    "hidden h-10 items-center rounded-full px-5 text-[0.95rem] font-[580] font-wide transition-colors duration-300 sm:inline-flex",
-    blueprint ? "bg-white text-cobalt hover:bg-frost" : "bg-graphite text-paper hover:bg-cobalt",
-  );
+  const ctaClassName =
+    "hidden h-10 items-center rounded-full px-5 text-[0.95rem] font-[580] font-wide transition-colors duration-300 sm:inline-flex bg-ediv-primary text-ediv-on-accent hover:bg-ediv-primary-hover";
 
   return (
     <>
@@ -105,10 +103,10 @@ export function SiteHeader() {
         className={cn(
           "site-header fixed inset-x-0 top-0 z-50 border-b",
           blueprint
-            ? "border-white/15 bg-cobalt/80 text-white backdrop-blur-md"
+            ? "border-ediv-line bg-ediv-graphic-surface/80 text-ediv-text backdrop-blur-md"
             : scrolled
-              ? "border-rule bg-paper/80 text-graphite backdrop-blur-md"
-              : "border-transparent text-graphite",
+              ? "border-ediv-line bg-ediv-chrome text-ediv-text backdrop-blur-md"
+              : "border-transparent text-ediv-text",
         )}
       >
         <div className="container-site flex h-[4.5rem] items-center justify-between gap-6">
@@ -122,11 +120,11 @@ export function SiteHeader() {
                   "relative flex h-10 items-center gap-2 rounded-full px-4 text-[0.95rem] transition-colors duration-200",
                   blueprint
                     ? isActive
-                      ? "text-white"
-                      : "text-white/75 hover:text-white"
+                      ? "text-ediv-text"
+                      : "text-ediv-muted hover:text-ediv-text"
                     : isActive
-                      ? "text-graphite"
-                      : "text-steel hover:text-graphite",
+                      ? "text-ediv-text"
+                      : "text-ediv-muted hover:text-ediv-text",
                 );
                 const content = (
                   <>
@@ -134,7 +132,7 @@ export function SiteHeader() {
                       {isActive ? (
                         <motion.span
                           layoutId="nav-marker"
-                          className={cn("absolute size-1.5", blueprint ? "bg-white" : "bg-cobalt")}
+                          className="absolute size-1.5 bg-ediv-accent"
                           transition={{ type: "spring", stiffness: 420, damping: 36 }}
                         />
                       ) : null}
@@ -182,7 +180,7 @@ export function SiteHeader() {
               aria-controls="menu-principal"
               className={cn(
                 "inline-flex h-10 items-center gap-2.5 rounded-full border px-4 text-[0.95rem] font-[580] font-wide transition-colors lg:hidden",
-                blueprint ? "border-white/40 hover:bg-white/10" : "border-rule-strong hover:border-graphite",
+                blueprint ? "border-ediv-border hover:bg-ediv-hover" : "border-ediv-border hover:border-ediv-control-border",
               )}
             >
               <span aria-hidden className="flex w-4 flex-col gap-[5px]">
@@ -199,7 +197,7 @@ export function SiteHeader() {
           style={{ scaleX: progress, originX: 0 }}
           className={cn(
             "absolute inset-x-0 -bottom-px h-px transition-opacity duration-300",
-            blueprint ? "bg-white" : "bg-cobalt",
+            "bg-ediv-accent",
             scrolled ? "opacity-100" : "opacity-0",
           )}
         />

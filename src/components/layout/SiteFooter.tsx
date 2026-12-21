@@ -14,9 +14,9 @@ export function SiteFooter() {
   ];
 
   return (
-    <footer data-surface="blueprint" data-header-theme="blueprint" className="relative z-10 bg-cobalt-night text-white">
+    <footer data-surface="blueprint" data-header-theme="blueprint" className="relative z-10 bg-ediv-canvas text-ediv-text">
       <div className="container-site py-10 lg:py-12">
-        <div className="grid border-l border-t border-white/20 sm:grid-cols-2 lg:grid-cols-[1.3fr_1.3fr_1.6fr_1fr]">
+        <div className="grid border-l border-t border-ediv-line sm:grid-cols-2 lg:grid-cols-[1.3fr_1.3fr_1.6fr_1fr]">
           <Cell label="autor">
             <span className="flex items-center gap-3">
               <Monogram className="size-7" />
@@ -32,7 +32,7 @@ export function SiteFooter() {
                     href={reference.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="underline decoration-white/35 underline-offset-4 transition-colors hover:decoration-white"
+                    className="underline decoration-ediv-border underline-offset-4 transition-colors hover:decoration-ediv-accent"
                   >
                     {reference.label}
                     <span className="sr-only"> (abre em nova aba)</span>
@@ -44,7 +44,7 @@ export function SiteFooter() {
           <Cell label="folha">
             <a
               href="#top"
-              className="underline decoration-white/35 underline-offset-4 transition-colors hover:decoration-white"
+              className="underline decoration-ediv-border underline-offset-4 transition-colors hover:decoration-ediv-accent"
             >
               Voltar ao topo
             </a>
@@ -57,8 +57,8 @@ export function SiteFooter() {
 
 function Cell({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="flex min-h-24 flex-col justify-between gap-4 border-b border-r border-white/20 p-4 text-[0.95rem]">
-      <span className="text-spec text-white/60">{label}</span>
+    <div className="flex min-h-24 flex-col justify-between gap-4 border-b border-r border-ediv-line p-4 text-[0.95rem]">
+      <span className="text-spec text-ediv-muted">{label}</span>
       <div>{children}</div>
     </div>
   );

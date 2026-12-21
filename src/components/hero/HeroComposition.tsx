@@ -32,13 +32,12 @@ export function HeroComposition({ variant }: { variant: Variant }) {
       {/* Portrait or identity panel */}
       <figure className="relative col-span-full row-start-1 w-[5.5rem] md:w-28 lg:col-span-4 lg:col-start-9 lg:w-full lg:self-center">
         {bp ? (
-          <div className="relative aspect-[4/5] w-full rounded-[1rem] outline outline-1 -outline-offset-1 outline-dashed outline-white/85 lg:rounded-[1.75rem]">
+          <div className="relative aspect-[4/5] w-full rounded-[1rem] outline outline-1 -outline-offset-1 outline-dashed outline-ediv-accent/85 lg:rounded-[1.75rem]">
             <svg
-              className="absolute inset-0 size-full"
+              className="absolute inset-0 size-full stroke-ediv-accent/40"
               viewBox="0 0 100 125"
               preserveAspectRatio="none"
               fill="none"
-              stroke="rgb(255 255 255 / 0.4)"
             >
               <line x1="0" y1="0" x2="100" y2="125" vectorEffect="non-scaling-stroke" />
               <line x1="100" y1="0" x2="0" y2="125" vectorEffect="non-scaling-stroke" />
@@ -49,9 +48,9 @@ export function HeroComposition({ variant }: { variant: Variant }) {
             <Spec className="bottom-3 left-3 hidden lg:block" delay={480}>
               {site.photo ? "foto" : "espaço reservado para foto"}
             </Spec>
-            <span className="absolute -right-4 inset-y-0 hidden w-px bg-white/60 lg:block">
-              <span className="absolute -left-1 top-0 h-px w-2.5 bg-white/60" />
-              <span className="absolute -left-1 bottom-0 h-px w-2.5 bg-white/60" />
+            <span className="absolute -right-4 inset-y-0 hidden w-px bg-ediv-accent/60 lg:block">
+              <span className="absolute -left-1 top-0 h-px w-2.5 bg-ediv-accent/60" />
+              <span className="absolute -left-1 bottom-0 h-px w-2.5 bg-ediv-accent/60" />
             </span>
           </div>
         ) : (
@@ -66,7 +65,7 @@ export function HeroComposition({ variant }: { variant: Variant }) {
                 preload
               />
             ) : (
-              <div className="bg-blueprint absolute inset-0 flex items-center justify-center text-white">
+              <div className="bg-blueprint absolute inset-0 flex items-center justify-center text-ediv-text">
                 <MonogramConstruction className="hidden w-[64%] lg:block" />
                 <Monogram className="w-[58%] lg:hidden" />
               </div>
@@ -111,7 +110,7 @@ export function HeroComposition({ variant }: { variant: Variant }) {
           </span>
         </Title>
 
-        <p className={cn("relative mt-8 max-w-[40ch] text-lead", bp ? "text-transparent" : "text-steel")}>
+        <p className={cn("relative mt-8 max-w-[40ch] text-lead", bp ? "text-transparent" : "text-ediv-muted")}>
           {bp ? <span className="bp-lines">{site.intro}</span> : site.intro}
           {bp ? (
             <Spec className="-bottom-5 left-0" delay={300}>
@@ -168,16 +167,16 @@ export function HeroComposition({ variant }: { variant: Variant }) {
       <div
         className={cn(
           "relative col-span-full row-start-3 mt-12 flex items-center justify-between gap-6 self-end border-t pt-5 lg:row-start-2",
-          bp ? "border-dashed border-white/50" : "border-rule",
+          bp ? "border-dashed border-ediv-border" : "border-ediv-line",
         )}
       >
         {bp ? <StructureToggleGhost /> : <StructureToggle />}
         {bp ? (
-          <span className="text-spec hidden text-white/80 [@media(hover:hover)]:block">
+          <span className="text-spec hidden text-ediv-muted [@media(hover:hover)]:block">
             grade de 12 colunas / margens fluidas
           </span>
         ) : (
-          <span className="hidden text-sm text-steel [@media(hover:hover)]:block">
+          <span className="hidden text-sm text-ediv-muted [@media(hover:hover)]:block">
             Passe o cursor para inspecionar a estrutura
           </span>
         )}
@@ -202,7 +201,7 @@ function ColumnGuides() {
           <span
             key={index}
             className={cn(
-              "bp-col h-full origin-top border-x border-dashed border-white/[0.16] bg-white/[0.03]",
+              "bp-col h-full origin-top border-x border-dashed border-ediv-accent/[0.16] bg-ediv-subtle",
               index >= 4 && "hidden md:block",
               index >= 8 && "md:hidden lg:block",
             )}

@@ -67,20 +67,20 @@ export default async function ProjectPage({ params }: PageProps<"/projetos/[slug
         <article aria-labelledby="case-titulo">
           <header className="container-site pt-32 lg:pt-40">
             <nav aria-label="Trilha de navegação">
-              <ol className="flex flex-wrap items-center gap-2 text-[0.95rem] text-steel">
+              <ol className="flex flex-wrap items-center gap-2 text-[0.95rem] text-ediv-muted">
                 <li>
-                  <Link href="/" transitionTypes={["nav-back"]} className="underline-offset-4 hover:text-graphite hover:underline">
+                  <Link href="/" transitionTypes={["nav-back"]} className="underline-offset-4 hover:text-ediv-text hover:underline">
                     Início
                   </Link>
                 </li>
                 <li aria-hidden="true">/</li>
                 <li>
-                  <Link href="/#projetos" transitionTypes={["nav-back"]} className="underline-offset-4 hover:text-graphite hover:underline">
+                  <Link href="/#projetos" transitionTypes={["nav-back"]} className="underline-offset-4 hover:text-ediv-text hover:underline">
                     Projetos
                   </Link>
                 </li>
                 <li aria-hidden="true">/</li>
-                <li aria-current="page" className="text-graphite">
+                <li aria-current="page" className="text-ediv-text">
                   {project.name}
                 </li>
               </ol>
@@ -91,7 +91,7 @@ export default async function ProjectPage({ params }: PageProps<"/projetos/[slug
                 <h1 id="case-titulo" className="text-display">
                   {project.name}
                 </h1>
-                <p className="mt-8 max-w-[46ch] text-lead text-steel">{project.overview}</p>
+                <p className="mt-8 max-w-[46ch] text-lead text-ediv-muted">{project.overview}</p>
               </div>
               <div className="flex flex-wrap gap-3 lg:col-span-4 lg:items-end lg:justify-end">
                 {project.links.demo ? (
@@ -115,10 +115,10 @@ export default async function ProjectPage({ params }: PageProps<"/projetos/[slug
 
             {/* Flex com quebra: cada célula cresce até caber a maior palavra (ex.: o endereço)
                 sem passar da largura da tela. */}
-            <dl className="mt-14 flex flex-wrap border-l border-t border-rule-strong">
+            <dl className="mt-14 flex flex-wrap border-l border-t border-ediv-border">
               {sheet.map((item) => (
-                <div key={item.label} className="max-w-full grow basis-32 border-b border-r border-rule-strong p-4 lg:p-5">
-                  <dt className="text-sm text-steel">{item.label}</dt>
+                <div key={item.label} className="max-w-full grow basis-32 border-b border-r border-ediv-border p-4 lg:p-5">
+                  <dt className="text-sm text-ediv-muted">{item.label}</dt>
                   <dd className="mt-1.5 font-[600] font-wide leading-snug wrap-break-word">{item.value}</dd>
                 </div>
               ))}
@@ -138,7 +138,7 @@ export default async function ProjectPage({ params }: PageProps<"/projetos/[slug
               </div>
             </ViewTransition>
             {project.fullPage ? (
-              <p className="mt-4 hidden text-sm text-steel [@media(hover:hover)]:block">
+              <p className="mt-4 hidden text-sm text-ediv-muted [@media(hover:hover)]:block">
                 Passe o cursor sobre a imagem para percorrer a página inicial.
               </p>
             ) : null}
@@ -155,8 +155,8 @@ export default async function ProjectPage({ params }: PageProps<"/projetos/[slug
               <CaseSection title="O que o projeto oferece">
                 <ul className="flex flex-col">
                   {project.highlights.map((highlight) => (
-                    <li key={highlight} className="flex gap-4 border-b border-rule py-4 first:pt-0 last:border-b-0">
-                      <span aria-hidden className="mt-[0.6em] size-2 shrink-0 border border-cobalt bg-cobalt" />
+                    <li key={highlight} className="flex gap-4 border-b border-ediv-line py-4 first:pt-0 last:border-b-0">
+                      <span aria-hidden className="mt-[0.6em] size-2 shrink-0 border border-ediv-accent bg-ediv-accent" />
                       <span>{highlight}</span>
                     </li>
                   ))}
@@ -169,7 +169,7 @@ export default async function ProjectPage({ params }: PageProps<"/projetos/[slug
                 <ul className="mt-6 flex flex-col gap-3">
                   {project.contributions.map((contribution) => (
                     <li key={contribution} className="flex gap-4">
-                      <span aria-hidden className="mt-[0.6em] size-2 shrink-0 border border-cobalt" />
+                      <span aria-hidden className="mt-[0.6em] size-2 shrink-0 border border-ediv-accent" />
                       <span>{contribution}</span>
                     </li>
                   ))}
@@ -179,7 +179,7 @@ export default async function ProjectPage({ params }: PageProps<"/projetos/[slug
             <CaseSection title="Tecnologias">
               <ul className="flex flex-wrap gap-2">
                 {project.stack.map((item) => (
-                  <li key={item} className="rounded-full border border-rule-strong px-4 py-1.5">
+                  <li key={item} className="rounded-full border border-ediv-border px-4 py-1.5">
                     {item}
                   </li>
                 ))}
@@ -188,7 +188,7 @@ export default async function ProjectPage({ params }: PageProps<"/projetos/[slug
           </div>
 
           {project.gallery.length || project.mobile ? (
-            <section aria-labelledby="telas-titulo" className="border-t border-rule bg-sheet">
+            <section aria-labelledby="telas-titulo" className="border-t border-ediv-line bg-ediv-inset">
               <div className="container-site py-24 lg:py-32">
                 <Reveal variant="wipe">
                   <h2 id="telas-titulo" className="text-title">
@@ -200,7 +200,7 @@ export default async function ProjectPage({ params }: PageProps<"/projetos/[slug
                     <figure className="lg:col-span-4">
                       <div className="lg:sticky lg:top-28">
                         <PhoneFrame image={project.mobile} sizes="(min-width: 64rem) 24rem, 70vw" className="mx-auto max-w-[18rem] lg:mx-0" />
-                        <figcaption className="mt-4 text-center text-[0.95rem] text-steel lg:text-left">
+                        <figcaption className="mt-4 text-center text-[0.95rem] text-ediv-muted lg:text-left">
                           Versão para celular.
                         </figcaption>
                       </div>
@@ -212,7 +212,7 @@ export default async function ProjectPage({ params }: PageProps<"/projetos/[slug
                         <figure>
                           <BrowserFrame image={image} address={host} sizes="(min-width: 64rem) 56rem, 94vw" />
                           {image.caption ? (
-                            <figcaption className="mt-4 text-[0.95rem] text-steel">{image.caption}</figcaption>
+                            <figcaption className="mt-4 text-[0.95rem] text-ediv-muted">{image.caption}</figcaption>
                           ) : null}
                         </figure>
                       </Reveal>
@@ -223,7 +223,7 @@ export default async function ProjectPage({ params }: PageProps<"/projetos/[slug
             </section>
           ) : null}
 
-          <nav aria-label="Outros projetos" className="border-t border-rule">
+          <nav aria-label="Outros projetos" className="border-t border-ediv-line">
             <div className="container-site flex flex-col gap-6 py-12 sm:flex-row sm:items-center sm:justify-between">
               <ButtonLink href="/#projetos" variant="secondary" transition="nav-back">
                 Voltar para projetos
@@ -245,7 +245,7 @@ export default async function ProjectPage({ params }: PageProps<"/projetos/[slug
 
 function CaseSection({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="grid gap-6 border-t border-rule-strong pt-8 lg:grid-cols-12 lg:gap-8">
+    <section className="grid gap-6 border-t border-ediv-border pt-8 lg:grid-cols-12 lg:gap-8">
       <Reveal variant="wipe" className="lg:col-span-4">
         <h2 className="text-subtitle">{title}</h2>
       </Reveal>

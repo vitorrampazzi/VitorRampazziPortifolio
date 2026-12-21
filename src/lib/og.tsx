@@ -2,12 +2,16 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { site } from "@/content/site";
 import { siteUrl } from "@/lib/site-url";
+import { ediv } from "@/styles/ediv-tokens";
 
 /** Share images: 1200 x 630, the size LinkedIn, X and others expect. */
 export const ogSize = { width: 1200, height: 630 };
 
-const COBALT = "#2142F2";
-const NIGHT = "#0A1660";
+/** Token hex with a transparency, in rgba (Satori does not read color-mix). */
+function withOpacity(hex: string, opacity: number) {
+  const value = Number.parseInt(hex.slice(1), 16);
+  return `rgba(${(value >> 16) & 255},${(value >> 8) & 255},${value & 255},${opacity})`;
+}
 
 export async function loadOgFonts() {
   const dir = join(process.cwd(), "src", "assets", "fonts");
@@ -44,7 +48,7 @@ type OgCardProps = {
   footer: string;
 };
 
-/** Blueprint share card: cobalt grid, monogram, title and address. */
+/** Blueprint share card: accent grid, monogram, title and address. */
 export function OgCard({ kicker, title, footer }: OgCardProps) {
   const host = new URL(siteUrl).host;
   const long = title.length > 34;
@@ -56,8 +60,8 @@ export function OgCard({ kicker, title, footer }: OgCardProps) {
         height: "100%",
         display: "flex",
         position: "relative",
-        backgroundColor: COBALT,
-        color: "#fff",
+        backgroundColor: ediv.graphicSurface,
+        color: ediv.text,
         fontFamily: "Archivo",
       }}
     >
@@ -70,7 +74,7 @@ export function OgCard({ kicker, title, footer }: OgCardProps) {
             bottom: 0,
             left: (index + 1) * 100,
             width: 1,
-            backgroundColor: "rgba(255,255,255,0.12)",
+            backgroundColor: withOpacity(ediv.accent, 0.12),
           }}
         />
       ))}
@@ -83,7 +87,7 @@ export function OgCard({ kicker, title, footer }: OgCardProps) {
             right: 0,
             top: (index + 1) * 100 - 15,
             height: 1,
-            backgroundColor: "rgba(255,255,255,0.12)",
+            backgroundColor: withOpacity(ediv.accent, 0.12),
           }}
         />
       ))}
@@ -99,11 +103,11 @@ export function OgCard({ kicker, title, footer }: OgCardProps) {
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          border: "2px dashed rgba(255,255,255,0.45)",
+          border: `2px dashed ${withOpacity(ediv.accent, 0.45)}`,
           borderRadius: 28,
         }}
       >
-        <Glyph size={260} color="rgba(255,255,255,0.16)" />
+        <Glyph size={260} color={withOpacity(ediv.accent, 0.16)} />
       </div>
 
       {/* Satori não aceita `inset`: os quatro lados precisam ser explícitos. */}
@@ -128,17 +132,17 @@ export function OgCard({ kicker, title, footer }: OgCardProps) {
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              backgroundColor: "#fff",
+              backgroundColor: ediv.surface,
               borderRadius: 14,
             }}
           >
-            <Glyph size={46} color={COBALT} />
+            <Glyph size={46} color={ediv.accent} />
           </div>
           <div style={{ fontFamily: "Archivo SemiExpanded", fontSize: 30, letterSpacing: -0.5 }}>{site.name}</div>
         </div>
 
         <div style={{ display: "flex", flexDirection: "column", maxWidth: 700 }}>
-          <div style={{ fontFamily: "Martian Mono", fontSize: 20, color: "rgba(255,255,255,0.78)" }}>{kicker}</div>
+          <div style={{ fontFamily: "Martian Mono", fontSize: 20, color: ediv.muted }}>{kicker}</div>
           <div
             style={{
               marginTop: 22,
@@ -153,13 +157,14 @@ export function OgCard({ kicker, title, footer }: OgCardProps) {
         </div>
 
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end" }}>
-          <div style={{ fontSize: 24, color: "rgba(255,255,255,0.85)", maxWidth: 600 }}>{footer}</div>
+          <div style={{ fontSize: 24, color: ediv.muted, maxWidth: 600 }}>{footer}</div>
           <div
             style={{
               fontFamily: "Martian Mono",
               fontSize: 18,
               padding: "8px 14px",
-              backgroundColor: NIGHT,
+              backgroundColor: ediv.text,
+              color: ediv.canvas,
               borderRadius: 8,
             }}
           >

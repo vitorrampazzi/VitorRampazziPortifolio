@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { site } from "@/content/site";
+import { ediv } from "@/styles/ediv-tokens";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
@@ -9,8 +10,8 @@ export default function manifest(): MetadataRoute.Manifest {
     lang: site.locale,
     start_url: "/",
     display: "browser",
-    background_color: "#edeff2",
-    theme_color: "#edeff2",
+    background_color: ediv.canvas,
+    theme_color: ediv.canvas,
     icons: [
       { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
       { src: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
