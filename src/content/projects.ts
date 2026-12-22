@@ -29,7 +29,7 @@ export const projects: Project[] = [
       "Aulas para estudar o negócio por trás de cada empresa",
       "Glossário e metodologia para consulta",
     ],
-    role: "Tenho participação no desenvolvimento e na evolução da plataforma.",
+    role: "Fiz o desenvolvimento completo do site.",
     // Descreva aqui contribuições específicas, uma por item. Lista vazia não aparece.
     contributions: [],
     stack: ["Astro", "Vercel"],
