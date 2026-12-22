@@ -15,7 +15,7 @@ const defaultTitle = `${site.name} | ${site.role}`;
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: defaultTitle,
+    default: site.name,
     template: `%s | ${site.name}`,
   },
   description: site.description,

@@ -92,7 +92,7 @@ describe("skills", () => {
   const names = skillLayers.flatMap((layer) => layer.skills.map((skill) => skill.name));
 
   it("includes every technology from the brief", () => {
-    const required = ["Salesforce", "Apex", "LWC", "Aura", "Salesforce Flow", "SOQL", "Java", "JavaScript", "HTML", "CSS", "Git", "SQL"];
+    const required = ["Salesforce", "Apex", "LWC", "Aura", "Salesforce Flow", "SOQL", "Java", "JavaScript", "HTML", "CSS", "Git", "SQL", "React", "Tailwind CSS", "Spring Boot", "Node.js", "Python", "MySQL", "MongoDB", "Agentforce", "Service Cloud"];
     for (const name of required) expect(names).toContain(name);
   });
 

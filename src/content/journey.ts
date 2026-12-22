@@ -15,6 +15,7 @@ export const journey: JourneyItem[] = [
     status: "Em andamento",
     description:
       "Graduação em Engenharia de Software, onde construo a base técnica em desenvolvimento, arquitetura e boas práticas de engenharia.",
+    tags: ["Java", "Spring Boot", "React", "Tailwind CSS", "Node.js", "Python", "SQL", "MySQL", "MongoDB"],
   },
   {
     id: "salesforce",
@@ -24,8 +25,8 @@ export const journey: JourneyItem[] = [
     period: "",
     status: "",
     description:
-      "Atuação em sustentação e desenvolvimento no ecossistema Salesforce, com Apex, LWC, Flow e SOQL, e versionamento com Flosum e Git.",
-    tags: ["Apex", "LWC", "Flow", "SOQL", "Flosum", "Git"],
+      "Desenvolvimento no ecossistema Salesforce com Flow, LWC, Apex, Agentforce e Service Cloud, consultas em SOQL e versionamento com Flosum e Git.",
+    tags: ["Flow", "LWC", "Apex", "Agentforce", "Service Cloud", "SOQL", "Flosum", "Git"],
   },
   {
     id: "escola-do-dividendo",
@@ -35,7 +36,7 @@ export const journey: JourneyItem[] = [
     period: "",
     status: "",
     description:
-      "Participação no desenvolvimento e na evolução de uma plataforma educacional sobre investimentos em empresas pagadoras de dividendos.",
+      "Desenvolvimento completo do site de uma plataforma educacional sobre investimentos em empresas pagadoras de dividendos.",
     link: { label: "Ver o case", href: "/projetos/escola-do-dividendo" },
   },
 ];
