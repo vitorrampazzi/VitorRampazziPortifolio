@@ -45,11 +45,30 @@
    Base
    ========================================================================== */
 
+:root {
+  --header: 4.5rem;
+}
+
+@media (max-width: 40rem) {
+  :root {
+    --header: 4rem;
+  }
+}
+
+@media (max-height: 30rem) {
+  :root {
+    --header: 3.5rem;
+  }
+}
+
 @layer base {
   html {
     color-scheme: light;
+    /* Above 1920 × 1080 the whole page grows with the screen, about half as fast. */
+    font-size: max(100%, 100% + (min(100vw, 177.8vh) - 1920px) * 0.0047);
     scroll-behavior: smooth;
-    scroll-padding-top: 5.5rem;
+    scroll-padding-top: var(--header);
+    -webkit-tap-highlight-color: transparent;
     -webkit-text-size-adjust: 100%;
     background: var(--ediv-canvas);
   }
@@ -60,6 +79,7 @@
     color: var(--ediv-text);
     font-size: 1.0625rem;
     line-height: 1.6;
+    overflow-wrap: break-word;
     font-synthesis: none;
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
@@ -91,6 +111,19 @@
   p {
     text-wrap: pretty;
   }
+
+  /* Two quick taps are two taps, not a zoom. */
+  a,
+  button {
+    touch-action: manipulation;
+  }
+
+  /* Without a mouse there is no hover: the link answers while it is pressed. */
+  @media (hover: none) {
+    a:active {
+      opacity: 0.65;
+    }
+  }
 }
 
 /* ==========================================================================
@@ -99,6 +132,41 @@
 
 /* Laptops with little height left for the page. */
 @custom-variant short (@media (min-width: 64rem) and (max-height: 45rem));
+
+/* The drawing of the home stays beside the text on wide screens and on phones
+   held sideways (`side`), and docked above it everywhere else (`docked`).
+   growth/engine.ts uses the same condition. */
+@custom-variant side {
+  @media (min-width: 64rem), (min-width: 35rem) and (max-height: 30rem) {
+    @slot;
+  }
+}
+
+@custom-variant docked {
+  @media (max-width: 34.99rem), (max-width: 63.99rem) and (min-height: 30.01rem) {
+    @slot;
+  }
+}
+
+/* Phones held sideways: two columns, little height. */
+@custom-variant sideways (@media (min-width: 35rem) and (max-width: 63.99rem) and (max-height: 30rem));
+
+/* Small phones held upright, with the browser bars open. */
+@custom-variant stubby (@media (max-width: 34.99rem) and (max-height: 36.5rem));
+
+/* Phones either way: the text runs in a column as narrow as a phone. */
+@custom-variant compact {
+  @media (max-width: 39.99rem), (max-width: 63.99rem) and (max-height: 30rem) {
+    @slot;
+  }
+}
+
+/* Phones held upright: screens of a project are shown inside a phone. */
+@custom-variant phone {
+  @media (max-width: 34.99rem), (max-width: 47.99rem) and (min-height: 30.01rem) {
+    @slot;
+  }
+}
 
 @utility container-site {
   width: 100%;
@@ -110,8 +178,10 @@
 
 /* Type scale. Width (font-stretch) is part of the voice: wide for display,
    regular for reading. */
+/* The caps in vw only act when the reader enlarges the text: headings stop
+   growing before a long word leaves the screen. */
 @utility text-display {
-  font-size: clamp(2.1rem, 0.85rem + 5.4vw, 6.5rem);
+  font-size: min(clamp(2.1rem, 0.85rem + 5.4vw, 6.5rem), 10.6vw);
   font-stretch: 118%;
   font-weight: 560;
   line-height: 0.95;
@@ -148,7 +218,7 @@
 }
 
 @utility text-step {
-  font-size: clamp(1.7rem, 1.25rem + 1.5vw, 2.6rem);
+  font-size: min(clamp(1.7rem, 1.25rem + 1.5vw, 2.6rem), 8.6vw);
   font-stretch: 112%;
   font-weight: 570;
   line-height: 1.04;
@@ -156,7 +226,7 @@
 }
 
 @utility text-title {
-  font-size: clamp(2.25rem, 1.35rem + 3.3vw, 4.5rem);
+  font-size: min(clamp(2.25rem, 1.35rem + 3.3vw, 4.5rem), 11.4vw);
   font-stretch: 114%;
   font-weight: 560;
   line-height: 0.98;
@@ -164,7 +234,7 @@
 }
 
 @utility text-subtitle {
-  font-size: clamp(1.35rem, 1.1rem + 0.9vw, 1.875rem);
+  font-size: min(clamp(1.35rem, 1.1rem + 0.9vw, 1.875rem), 6.8vw);
   font-stretch: 108%;
   font-weight: 600;
   line-height: 1.12;
@@ -264,12 +334,39 @@
   }
 }
 
+/* Follows the width, so the headline breaks at the same words on every phone:
+   two lines, or three larger ones when the screen is tall enough. */
 @media (max-width: 30rem) {
   .text-hero {
     font-family: Archivo, "Headline Fallback Narrow", var(--font-sans);
-    /* Follows the width, so the headline breaks into the same three lines on every phone. */
-    font-size: max(1.75rem, 8.9vw);
+    font-size: 7.5vw;
     font-stretch: 108%;
+    line-height: 1.02;
+  }
+}
+
+@media (max-width: 30rem) and (min-height: 47rem) {
+  .text-hero {
+    font-size: 8.9vw;
+    line-height: 0.98;
+  }
+}
+
+/* Phones held sideways: large texts come down a step. */
+@media (min-width: 35rem) and (max-width: 63.99rem) and (max-height: 30rem) {
+  .text-hero {
+    font-size: clamp(1.35rem, 3.75vw, 2.4rem);
+    font-stretch: 108%;
+    line-height: 1.02;
+  }
+
+  .text-display,
+  .text-title {
+    font-size: clamp(1.9rem, 4.7vw, 2.6rem);
+  }
+
+  .text-lead {
+    font-size: 1.0625rem;
   }
 }
 
@@ -286,6 +383,10 @@
   inset: 0;
   background: linear-gradient(transparent, var(--ediv-accent));
   animation: seed-fall 2.6s var(--ease-in-out-quart) infinite;
+}
+
+.growth-scene[data-scrolled] .scroll-cue-seed {
+  animation-play-state: paused;
 }
 
 @keyframes seed-fall {
@@ -315,6 +416,134 @@
   container-type: inline-size;
 }
 
+/* Docked: the ring opens in the first screen and stays at the top, on a panel
+   that hides the text sliding under it. growth/engine.ts makes both smaller
+   while "Sobre mim" is read; without it, everything keeps the first size. */
+.growth-scene {
+  --stage: min(74vw, 37svh, 27rem);
+  --stage-top: calc(var(--header) + 0.375rem);
+  /* Share of the ring size used in the first screen, so the text fits below it,
+     and while "Sobre mim" is read, to leave room for the text. */
+  --stage-hero: 1;
+  --stage-compact: 0.66;
+  /* Height of the panel. */
+  --dock: calc(var(--stage-top) + var(--stage) + 0.875rem);
+}
+
+/* Links to a section of the scene stop with its title right below the panel. */
+@media (max-width: 34.99rem), (max-width: 63.99rem) and (min-height: 30.01rem) {
+  .growth-section {
+    --title: 4rem;
+    scroll-margin-top: calc(var(--panel, var(--dock)) - var(--title) + 1.5rem - var(--header));
+  }
+
+  .growth-section-compact {
+    --panel: calc(var(--stage-top) + var(--stage) * var(--stage-compact) + 0.875rem);
+  }
+
+  /* With a keyboard, the focused link never stops behind the panel. */
+  .growth-scene :is(a, button) {
+    scroll-margin-top: calc(var(--dock) - var(--header) + 0.75rem);
+  }
+}
+
+@media (min-width: 40rem) {
+  .growth-section {
+    --title: 6rem;
+  }
+}
+
+/* On short phones a smaller ring leaves room for the buttons of the first screen. */
+@media (max-width: 34.99rem) and (max-height: 41.4rem) {
+  .growth-scene {
+    --stage-hero: 0.92;
+  }
+}
+
+@media (max-width: 34.99rem) and (max-height: 38.5rem) {
+  .growth-scene {
+    --stage-hero: 0.84;
+  }
+}
+
+@media (max-width: 34.99rem) and (max-height: 36.5rem) {
+  .growth-scene {
+    --stage-hero: 0.78;
+  }
+}
+
+.stage-dock {
+  position: sticky;
+  top: 0;
+  display: flex;
+  justify-content: center;
+  height: var(--dock);
+  padding-top: var(--stage-top);
+}
+
+.stage-panel {
+  position: absolute;
+  inset: 0;
+  border-radius: 0 0 1.75rem 1.75rem;
+  background: var(--ediv-canvas);
+  transform: translateY(calc((var(--stage-hero) - 1) * var(--stage)));
+  will-change: transform;
+}
+
+.stage-panel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow:
+    0 1px 0 var(--ediv-line),
+    0 22px 36px -26px color-mix(in srgb, var(--ediv-text) 42%, transparent);
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+.growth-scene[data-scrolled] .stage-panel::after {
+  opacity: 1;
+}
+
+.stage-frame {
+  position: relative;
+  width: var(--stage);
+  transform: scale(var(--stage-hero));
+  transform-origin: 50% 0;
+  will-change: transform;
+}
+
+/* Beside the text: centered in the free half of the screen. */
+@media (min-width: 64rem), (min-width: 35rem) and (max-height: 30rem) {
+  .growth-scene {
+    --stage: min(100%, 38rem, 100svh - 10rem);
+    --dock: 0px;
+  }
+
+  .stage-dock {
+    top: var(--header);
+    align-items: center;
+    height: calc(100svh - var(--header));
+    padding: 0;
+  }
+
+  .stage-panel {
+    display: none;
+  }
+
+  .stage-frame {
+    transform: none;
+    will-change: auto;
+  }
+}
+
+@media (min-width: 35rem) and (max-width: 63.99rem) and (max-height: 30rem) {
+  .growth-scene {
+    --stage: min(100%, 100svh - var(--header) - 1.5rem);
+  }
+}
+
 .ring-arc {
   animation: ring-draw 1.4s var(--ease-out-expo) 0.2s backwards;
 }
@@ -331,11 +560,6 @@
   transform-origin: 50% 50%;
 }
 
-.ring-orbit,
-.ring-signal {
-  translate: calc(var(--tilt-x, 0) * 0.7%) calc(var(--tilt-y, 0) * 0.7%);
-}
-
 .ring-orbit {
   animation: ring-turn 1.6s var(--ease-out-expo) backwards;
 }
@@ -346,9 +570,18 @@
   }
 }
 
+.ring-arcs {
+  pointer-events: none;
+  will-change: transform;
+}
+
 .ring-signal {
   pointer-events: none;
-  animation: ring-signal 26s linear infinite;
+  animation: ring-signal 26s linear infinite paused;
+}
+
+.ring-signal[data-on-screen] {
+  animation-play-state: running;
 }
 
 @keyframes ring-signal {
@@ -374,6 +607,17 @@
 
 .ring-fact[data-gone] {
   opacity: 0;
+}
+
+/* Hairlines of the drawing would vanish on a small ring. */
+@container (max-width: 24rem) {
+  .ring-orbit :is(circle, line) {
+    stroke-width: 3px;
+  }
+
+  .ring-fact circle {
+    r: 18px;
+  }
 }
 
 .portrait {
@@ -409,7 +653,6 @@
   object-position: 50% 100%;
   transform-origin: 50% 100%;
   scale: 1.02;
-  translate: calc(var(--tilt-x, 0) * -0.8%) calc(max(0, var(--tilt-y, 0)) * 0.8%);
   animation: portrait-rise 1.2s var(--ease-out-expo) 0.1s backwards;
 }
 
@@ -436,6 +679,8 @@
 
 .tree-label {
   position: absolute;
+  left: calc(var(--label-x) * 1%);
+  top: calc(var(--label-y) * 1%);
   padding: 0.24em 0.68em 0.28em;
   border: 1px solid var(--ediv-border);
   border-radius: 999px;
@@ -447,31 +692,109 @@
   letter-spacing: -0.005em;
   white-space: nowrap;
   opacity: 0;
+  visibility: hidden;
   transform: translate(-50%, -20%) scale(0.6);
   transition:
     opacity 0.25s ease,
+    visibility 0.25s,
     transform 0.55s var(--ease-out-expo);
+  transition-delay: var(--delay);
 }
 
 .tree-label[data-on] {
   opacity: 1;
+  visibility: visible;
   transform: translate(-50%, -50%);
 }
 
-/* Text slides under the pinned tree on narrow screens and fades before it. */
-.stack-tree::after {
-  content: "";
-  position: absolute;
-  inset: 100% 0 auto;
-  height: 2rem;
-  pointer-events: none;
-  background: linear-gradient(var(--ediv-canvas), transparent);
+/* Sideways, one name at a time, on its tuft. */
+@media (min-width: 35rem) and (max-width: 63.99rem) and (max-height: 30rem) {
+  .tree-label {
+    font-size: 0.8rem;
+    transition-delay: 0s;
+  }
+}
+
+/* Docked: the name of the skill that just opened, outside the ring and tied to
+   its tuft by a line. Long names move over the ring instead of leaving the screen. */
+@media (max-width: 34.99rem), (max-width: 63.99rem) and (min-height: 30.01rem) {
+  .tree-label {
+    --width: calc(var(--chars) * 0.58em + 1.7em);
+    --room: calc((100vw - 100cqw) / 2 - 0.625rem);
+    left: auto;
+    top: calc(var(--tuft-y) * 1%);
+    border-color: var(--ediv-accent);
+    font-size: clamp(0.78rem, 0.7rem + 0.4vw, 1rem);
+    transform: translateY(-50%) scale(0.5);
+    transition-delay: 0s;
+  }
+
+  .tree-label[data-side="left"] {
+    --end: max(var(--edge) * 1cqw - 0.4rem, var(--width) - var(--room));
+    right: calc(100cqw - var(--end));
+    transform-origin: 100% 50%;
+  }
+
+  .tree-label[data-side="right"] {
+    --end: min(var(--edge) * 1cqw + 0.4rem, 100cqw + var(--room) - var(--width));
+    left: var(--end);
+    transform-origin: 0 50%;
+  }
+
+  .tree-label[data-on] {
+    transform: translateY(-50%);
+  }
+
+  .tree-label::before,
+  .tree-label::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    background: var(--ediv-accent);
+  }
+
+  .tree-label::before {
+    height: 1px;
+    width: max(0px, var(--reach));
+  }
+
+  .tree-label::after {
+    width: 5px;
+    height: 5px;
+    margin-top: -2px;
+    border-radius: 50%;
+  }
+
+  .tree-label[data-side="left"] {
+    --reach: calc(var(--tuft-x) * 1cqw - var(--end));
+  }
+
+  .tree-label[data-side="left"]::before {
+    left: 100%;
+  }
+
+  .tree-label[data-side="left"]::after {
+    left: calc(100% + max(0px, var(--reach)));
+  }
+
+  .tree-label[data-side="right"] {
+    --reach: calc(var(--end) - var(--tuft-x) * 1cqw);
+  }
+
+  .tree-label[data-side="right"]::before {
+    right: 100%;
+  }
+
+  .tree-label[data-side="right"]::after {
+    right: calc(100% + max(0px, var(--reach)));
+  }
 }
 
 /* ==========================================================================
    Skill steps
-   growth/engine.ts fills the line of each step and sets `--on` (0–1) on each
-   skill as its tuft opens. Without JavaScript everything stays visible.
+   growth/engine.ts fills the line of each step and opens the leaf and the text
+   of each skill together with its tuft. Without JavaScript everything stays
+   visible.
    ========================================================================== */
 
 .growth-step {
@@ -479,7 +802,7 @@
   display: flex;
   flex-direction: column;
   justify-content: center;
-  min-height: 54svh;
+  min-height: min(54svh, 22rem);
   padding-block: 2.5rem;
   padding-left: 1.5rem;
 }
@@ -501,24 +824,31 @@
 
 @media (min-width: 64rem) {
   .growth-step {
-    min-height: 70svh;
+    /* The width keeps the steps close together on tablets held upright. */
+    min-height: min(70svh, 62vw);
     padding-left: 2.25rem;
   }
 
   .growth-step-last {
-    min-height: calc(100svh - 4.5rem);
+    min-height: calc(100svh - var(--header));
   }
-}
-
-.sprout {
-  opacity: var(--on, 1);
-  translate: calc((1 - var(--on, 1)) * -1rem) 0;
 }
 
 .sprout-leaf {
   transform-origin: 10% 90%;
-  scale: var(--on, 1);
-  rotate: calc((1 - var(--on, 1)) * -70deg);
+}
+
+/* In one column the leaves grow straight from the line, as on a stem. */
+@media (max-width: 39.99rem), (max-width: 63.99rem) and (max-height: 30rem) {
+  .sprout-leaf {
+    position: absolute;
+    left: calc(1px - 1.5rem - 0.2rem);
+    top: -0.1rem;
+    width: 1.25rem;
+    height: 1.25rem;
+    margin: 0;
+    transform-origin: 16% 84%;
+  }
 }
 
 /* ==========================================================================
@@ -549,24 +879,9 @@
       animation-name: reveal-side;
     }
 
-    /* The narrow hero folds into the ring as it leaves the screen. */
-    .hero-ring .ring-arc {
-      animation:
-        ring-draw 1.4s var(--ease-out-expo) 0.2s backwards,
-        ring-close linear both;
-      animation-timeline: auto, scroll(root);
-      animation-range: normal, 0 62svh;
-    }
-
-    .hero-ring .portrait-cut {
-      animation: portrait-sink linear both;
-      animation-timeline: scroll(root);
-      animation-range: 12svh 62svh;
-    }
-
-    .hero-ring .portrait-photo {
-      animation:
-        portrait-rise 1.2s var(--ease-out-expo) 0.1s backwards;
+    /* Set by Reveal.tsx. */
+    .reveal[data-far] {
+      animation: none;
     }
   }
 }
@@ -597,19 +912,7 @@
 @keyframes reveal-side {
   from {
     opacity: 0;
-    transform: translateX(3.5rem);
-  }
-}
-
-@keyframes ring-close {
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-
-@keyframes portrait-sink {
-  to {
-    transform: translateY(9%) scale(0.92);
+    transform: translateX(clamp(1.25rem, 5vw, 3.5rem));
   }
 }
 
@@ -806,6 +1109,147 @@
 @keyframes capture-scroll {
   to {
     translate: 0 var(--shift);
+  }
+}
+
+/* Phone mock-up, in proportion to its own width. PHONE_PAGE_RATIO in Frames.tsx
+   is the height of the page area for these measures. */
+.phone {
+  container-type: inline-size;
+}
+
+.phone-body {
+  padding: 2.5cqw;
+  border-radius: 13.4cqw;
+  background: var(--ediv-text);
+  box-shadow: 0 40px 60px -36px color-mix(in srgb, var(--ediv-text) 70%, transparent);
+}
+
+.phone-screen {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  aspect-ratio: 390 / 844;
+  overflow: hidden;
+  border-radius: 11cqw;
+  background: var(--ediv-surface);
+}
+
+.phone-status {
+  display: grid;
+  place-items: center;
+  height: 10.4cqw;
+  flex: none;
+}
+
+.phone-island {
+  width: 25cqw;
+  height: 6.4cqw;
+  border-radius: 999px;
+  background: var(--ediv-text);
+}
+
+/* The mock-up stays on the screen for the length of `--travel`. */
+.phone-tour {
+  --view: calc(100svh - var(--header));
+  --travel: 95svh;
+  height: calc(var(--view) + var(--travel));
+  /* The orbit of the ring turns past the edges of the screen. */
+  overflow-x: clip;
+}
+
+.phone-tour-view {
+  position: sticky;
+  top: var(--header);
+  display: grid;
+  place-items: center;
+  height: var(--view);
+}
+
+.phone-tour-view > * {
+  grid-area: 1 / 1;
+}
+
+.phone-tour-ring {
+  width: min(88vw, var(--view) - 1.5rem);
+}
+
+.phone-tour-device {
+  display: block;
+  width: min(60vw, (var(--view) - 2.5rem) * 0.474);
+}
+
+.phone-tour-page {
+  will-change: transform;
+}
+
+@media (max-width: 34.99rem), (max-width: 47.99rem) and (min-height: 30.01rem) {
+  .phone-tour .case-open {
+    animation-range: cover 17% cover 39%;
+  }
+}
+
+/* Row of phones that slides sideways, one screen at a time. */
+.phone-screens {
+  --item: min(62vw, 18rem);
+  display: flex;
+  gap: 1.5rem;
+  margin-inline: calc(var(--gutter) * -1);
+  padding: 0.5rem calc(50vw - var(--item) / 2) 2.5rem;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.phone-screens > li {
+  flex: none;
+  width: var(--item);
+  scroll-snap-align: center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) and (animation-range: entry 0% cover 30%) {
+    .phone-screens-item {
+      animation-name: screen-focus;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: view(inline);
+      animation-range: cover;
+    }
+  }
+}
+
+@keyframes screen-focus {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.84);
+  }
+  44%,
+  56% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .phone-tour {
+    height: auto;
+  }
+
+  .phone-tour-view {
+    position: static;
+    height: auto;
+    padding-block: 1.5rem;
+  }
+
+  .phone-tour-page {
+    transform: none !important;
+  }
+
+  .phone-tour .ring-arc {
+    stroke-dashoffset: 0 !important;
   }
 }
 

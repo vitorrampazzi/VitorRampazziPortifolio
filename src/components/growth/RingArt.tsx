@@ -1,4 +1,6 @@
-import { useId } from "react";
+"use client";
+
+import { useEffect, useId, useRef } from "react";
 import { cn } from "@/lib/cn";
 
 type RingArtProps = {
@@ -16,9 +18,13 @@ const TICKS = Array.from({ length: 72 }, (_, index) => index * 5);
 /**
  * Thick ring, thin orbit and a signal going around it: the drawing language of
  * the Escola do Dividendo mark, a tree inside a ring. 1000-unit box, decorative.
+ *
+ * What moves has its own layer, so a scroll frame never draws the grid and the
+ * marks of the orbit again.
  */
 export function RingArt({ className, ground = false, facts = 0, filled = 0.05 }: RingArtProps) {
   const id = useId();
+  const layer = cn("absolute inset-0 size-full overflow-visible", className);
 
   return (
     <>
@@ -27,7 +33,7 @@ export function RingArt({ className, ground = false, facts = 0, filled = 0.05 }:
         fill="none"
         aria-hidden="true"
         focusable="false"
-        className={cn("ring-art absolute inset-0 size-full overflow-visible", className)}
+        className={layer}
       >
         <defs>
           <pattern id={`${id}-grid`} width="43" height="43" x="500" y="500" patternUnits="userSpaceOnUse">
@@ -51,18 +57,6 @@ export function RingArt({ className, ground = false, facts = 0, filled = 0.05 }:
         ) : null}
 
         <circle cx="500" cy="500" r="440" className="stroke-ediv-line" strokeWidth="19" />
-        {["M500 940A440 440 0 0 1 500 60", "M500 940A440 440 0 0 0 500 60"].map((path) => (
-          <path
-            key={path}
-            data-ring-arc=""
-            d={path}
-            pathLength={1}
-            className="ring-arc stroke-ediv-primary"
-            strokeWidth="19"
-            strokeDasharray="1 1"
-            style={{ strokeDashoffset: 1 - filled }}
-          />
-        ))}
 
         <g className="ring-orbit">
           <circle cx="500" cy="500" r="494" className="stroke-ediv-border" strokeWidth="1.6" />
@@ -79,17 +73,43 @@ export function RingArt({ className, ground = false, facts = 0, filled = 0.05 }:
           ))}
         </g>
       </svg>
-      {/* On its own layer, so the endless turn runs on the GPU and never repaints the ring. */}
-      <svg
-        viewBox="0 0 1000 1000"
-        fill="none"
-        aria-hidden="true"
-        focusable="false"
-        className={cn("ring-signal absolute inset-0 size-full overflow-visible", className)}
-      >
-        <path d="M296.6 49.8A494 494 0 0 1 500 6" className="stroke-ediv-accent" strokeWidth="3.2" strokeLinecap="round" />
-        <circle cx="500" cy="6" r="8.5" className="fill-ediv-accent" />
+      <svg viewBox="0 0 1000 1000" fill="none" aria-hidden="true" focusable="false" className={cn("ring-arcs", layer)}>
+        {["M500 940A440 440 0 0 1 500 60", "M500 940A440 440 0 0 0 500 60"].map((path) => (
+          <path
+            key={path}
+            data-ring-arc=""
+            d={path}
+            pathLength={1}
+            className="ring-arc stroke-ediv-primary"
+            strokeWidth="19"
+            strokeDasharray="1 1"
+            style={{ strokeDashoffset: 1 - filled }}
+          />
+        ))}
       </svg>
+      <RingSignal className={layer} />
     </>
+  );
+}
+
+/** Goes around the orbit without end, but only while the ring is on the screen. */
+function RingSignal({ className }: { className: string }) {
+  const ref = useRef<SVGSVGElement>(null);
+
+  useEffect(() => {
+    const signal = ref.current;
+    if (!signal) return;
+    const observer = new IntersectionObserver((entries) => {
+      signal.toggleAttribute("data-on-screen", entries[entries.length - 1].isIntersecting);
+    });
+    observer.observe(signal);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <svg ref={ref} viewBox="0 0 1000 1000" fill="none" aria-hidden="true" focusable="false" className={cn("ring-signal", className)}>
+      <path d="M296.6 49.8A494 494 0 0 1 500 6" className="stroke-ediv-accent" strokeWidth="3.2" strokeLinecap="round" />
+      <circle cx="500" cy="6" r="8.5" className="fill-ediv-accent" />
+    </svg>
   );
 }

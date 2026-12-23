@@ -1,15 +1,21 @@
 import type { Metadata } from "next";
+import { getImageProps } from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ViewTransition, type ReactNode } from "react";
+import { preload } from "react-dom";
 import { ArrowUpRight } from "lucide-react";
-import { BrowserFrame, PhoneFrame, displayHost } from "@/components/projects/Frames";
+import { BrowserFrame, PhoneFrame, PhonePage, displayHost } from "@/components/projects/Frames";
+import { PhoneScreens } from "@/components/projects/PhoneScreens";
+import { PhoneTour } from "@/components/projects/PhoneTour";
 import { Contact } from "@/components/sections/Contact";
 import { ButtonLink } from "@/components/ui/Button";
 import { GitHubIcon } from "@/components/ui/icons";
 import { Reveal } from "@/components/ui/Reveal";
 import { getAdjacentProject, getProject, projects } from "@/content/projects";
 import { site } from "@/content/site";
+import type { ImageAsset } from "@/content/types";
+import { cn } from "@/lib/cn";
 import { pageTransition } from "@/lib/transitions";
 
 export function generateStaticParams() {
@@ -45,6 +51,20 @@ export async function generateMetadata({ params }: PageProps<"/projetos/[slug]">
 
 const arrow = <ArrowUpRight aria-hidden className="size-4" strokeWidth={1.75} />;
 
+const HERO_SIZES = "(min-width: 140rem) 126rem, (min-width: 90rem) 84rem, 94vw";
+
+/** Starts the download of the main screenshot early, except on phones, where PhoneTour takes its place. */
+function preloadHero({ src, width, height }: ImageAsset) {
+  const { props } = getImageProps({ src, alt: "", width, height, sizes: HERO_SIZES, quality: 85 });
+  preload(props.src, {
+    as: "image",
+    imageSrcSet: props.srcSet,
+    imageSizes: HERO_SIZES,
+    fetchPriority: "high",
+    media: "(min-width: 48rem)",
+  });
+}
+
 export default async function ProjectPage({ params }: PageProps<"/projetos/[slug]">) {
   const { slug } = await params;
   const project = getProject(slug);
@@ -52,6 +72,14 @@ export default async function ProjectPage({ params }: PageProps<"/projetos/[slug
 
   const nextProject = getAdjacentProject(project.slug);
   const host = displayHost(project.links.demo);
+  const hero = project.fullPage ?? project.cover;
+  preloadHero(hero);
+
+  // On phones the case shows the mobile version of each screen, when there is one.
+  const phonePage = project.mobilePage ?? project.mobile;
+  const phoneScreens = [project.mobile, ...project.gallery.map((image) => image.mobile && { ...image.mobile, caption: image.caption })].filter(
+    (image) => image !== undefined,
+  );
 
   const sheet = [
     { label: "Tipo", value: project.type },
@@ -65,9 +93,9 @@ export default async function ProjectPage({ params }: PageProps<"/projetos/[slug
     <ViewTransition enter={pageTransition} exit={pageTransition} default="none">
       <main id="conteudo" tabIndex={-1} className="outline-none">
         <article aria-labelledby="case-titulo">
-          <header className="container-site pt-32 lg:pt-40">
+          <header className="container-site pt-[calc(var(--header)+1.75rem)] sm:pt-32 lg:pt-40">
             <nav aria-label="Trilha de navegação">
-              <ol className="flex flex-wrap items-center gap-2 text-[0.95rem] text-ediv-muted">
+              <ol className="-my-2.5 flex flex-wrap items-center gap-x-2 text-[0.95rem] text-ediv-muted [&_a]:inline-block [&_a]:py-2.5">
                 <li>
                   <Link href="/" transitionTypes={["nav-back"]} className="underline-offset-4 hover:text-ediv-text hover:underline">
                     Início
@@ -86,14 +114,14 @@ export default async function ProjectPage({ params }: PageProps<"/projetos/[slug
               </ol>
             </nav>
 
-            <div className="mt-12 grid gap-10 lg:mt-16 lg:grid-cols-12 lg:gap-8">
+            <div className="mt-9 grid gap-8 sm:mt-12 sm:gap-10 lg:mt-16 lg:grid-cols-12 lg:gap-8">
               <div className="lg:col-span-8">
                 <h1 id="case-titulo" className="text-display">
                   {project.name}
                 </h1>
-                <p className="mt-8 max-w-[46ch] text-lead text-ediv-muted">{project.overview}</p>
+                <p className="mt-6 max-w-[46ch] text-lead text-ediv-muted sm:mt-8">{project.overview}</p>
               </div>
-              <div className="flex flex-wrap gap-3 lg:col-span-4 lg:items-end lg:justify-end">
+              <div className="flex flex-wrap gap-3 max-sm:flex-col max-sm:gap-2 lg:col-span-4 lg:items-end lg:justify-end">
                 {project.links.demo ? (
                   <ButtonLink href={project.links.demo} external trailingIcon={arrow}>
                     Visitar o site
@@ -115,7 +143,7 @@ export default async function ProjectPage({ params }: PageProps<"/projetos/[slug
 
             {/* Flex com quebra: cada célula cresce até caber a maior palavra (ex.: o endereço)
                 sem passar da largura da tela. */}
-            <dl className="mt-14 flex flex-wrap border-l border-t border-ediv-border">
+            <dl className="mt-10 flex flex-wrap sm:mt-14 border-l border-t border-ediv-border">
               {sheet.map((item) => (
                 <div key={item.label} className="max-w-full grow basis-32 border-b border-r border-ediv-border p-4 lg:p-5">
                   <dt className="text-sm text-ediv-muted">{item.label}</dt>
@@ -125,21 +153,20 @@ export default async function ProjectPage({ params }: PageProps<"/projetos/[slug
             </dl>
           </header>
 
-          <div className="case-view container-site mt-12 lg:mt-16">
+          <div className={cn("case-view container-site mt-12 lg:mt-16", phonePage && "phone:hidden")}>
             <ViewTransition name={`projeto-${project.slug}`} share="morph" default="none">
               <div>
-                <BrowserFrame
-                  image={project.fullPage ?? project.cover}
-                  address={host}
-                  sizes="(min-width: 90rem) 84rem, 94vw"
-                  preload
-                  scrollThrough
-                />
+                <BrowserFrame image={hero} address={host} sizes={HERO_SIZES} scrollThrough />
               </div>
             </ViewTransition>
           </div>
+          {phonePage ? (
+            <div className="case-view mt-6 hidden phone:block">
+              <PhoneTour project={project} image={phonePage} />
+            </div>
+          ) : null}
 
-          <div className="container-site flex flex-col gap-16 py-24 lg:gap-20 lg:py-32">
+          <div className="container-site flex flex-col gap-12 py-16 sm:gap-16 sm:py-24 lg:gap-20 lg:py-32">
             <CaseSection title="Contexto">
               <p className="text-lead">{project.context}</p>
             </CaseSection>
@@ -183,18 +210,25 @@ export default async function ProjectPage({ params }: PageProps<"/projetos/[slug
           </div>
 
           {project.gallery.length || project.mobile ? (
-            <section aria-labelledby="telas-titulo" className="border-t border-ediv-line bg-ediv-inset">
-              <div className="container-site py-24 lg:py-32">
+            <section aria-labelledby="telas-titulo" className="overflow-x-clip border-t border-ediv-line bg-ediv-inset">
+              <div className="container-site py-16 sm:py-24 lg:py-32">
                 <Reveal variant="wipe">
                   <h2 id="telas-titulo" className="text-title">
                     Telas
                   </h2>
                 </Reveal>
-                <div className="mt-14 grid gap-12 lg:grid-cols-12 lg:gap-8">
+                {phoneScreens.length ? (
+                  <div className="mt-8 hidden phone:block">
+                    <PhoneScreens images={phoneScreens} labelledBy="telas-titulo" />
+                  </div>
+                ) : null}
+                <div className={cn("mt-14 grid gap-12 lg:grid-cols-12 lg:gap-8", phoneScreens.length > 0 && "phone:hidden")}>
                   {project.mobile ? (
                     <figure className="lg:col-span-4">
                       <div className="lg:sticky lg:top-28">
-                        <PhoneFrame image={project.mobile} sizes="(min-width: 64rem) 24rem, 70vw" className="mx-auto max-w-[18rem] lg:mx-0" />
+                        <PhoneFrame className="mx-auto max-w-[18rem] lg:mx-0">
+                          <PhonePage image={project.mobile} sizes="18rem" />
+                        </PhoneFrame>
                         <figcaption className="mt-4 text-center text-[0.95rem] text-ediv-muted lg:text-left">
                           Versão para celular.
                         </figcaption>
@@ -240,7 +274,7 @@ export default async function ProjectPage({ params }: PageProps<"/projetos/[slug
 
 function CaseSection({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="grid gap-6 border-t border-ediv-border pt-8 lg:grid-cols-12 lg:gap-8">
+    <section className="grid gap-4 border-t border-ediv-border pt-7 sm:gap-6 sm:pt-8 lg:grid-cols-12 lg:gap-8">
       <Reveal variant="wipe" className="lg:col-span-4">
         <h2 className="text-subtitle">{title}</h2>
       </Reveal>

@@ -7,6 +7,9 @@ export type ImageAsset = {
   caption?: string;
 };
 
+/** Desktop screenshot with its mobile version, shown instead of it on phones. */
+export type GalleryImage = ImageAsset & { mobile?: ImageAsset };
+
 export type SiteConfig = {
   name: string;
   /** Short professional description, used in titles and structured data. */
@@ -101,9 +104,11 @@ export type Project = {
   };
   /** Main desktop screenshot (16:10 works best). */
   cover: ImageAsset;
-  /** Mobile screenshot shown inside the phone frame. */
+  /** Mobile screenshot (one screen) shown inside the phone frame. */
   mobile?: ImageAsset;
+  /** Tall mobile capture that scrolls inside the phone when the site is seen on a phone. */
+  mobilePage?: ImageAsset;
   /** Full-page capture used for the scrolling preview on the case page. */
   fullPage?: ImageAsset;
-  gallery: ImageAsset[];
+  gallery: GalleryImage[];
 };

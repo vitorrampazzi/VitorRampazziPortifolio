@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { motion, useMotionValueEvent, useScroll, useSpring } from "motion/react";
+import { motion, useMotionValue, useMotionValueEvent, useSpring } from "motion/react";
 import { LeafMark } from "@/components/ui/LeafMark";
 import { cn } from "@/lib/cn";
+import { useScrollProgress } from "@/lib/use-scroll-progress";
 
 /** Offsets are measured from the first node, in pixels. */
 type Rail = { top: number; height: number; nodes: number[]; leaves: number[] };
@@ -20,8 +21,9 @@ export function TimelineRail({ children, className }: { children: ReactNode; cla
   const railRef = useRef<HTMLDivElement>(null);
   const [rail, setRail] = useState<Rail>({ top: 0, height: 0, nodes: [], leaves: [] });
 
-  const { scrollYProgress } = useScroll({ target: railRef, offset: ["start 0.66", "end 0.66"] });
-  const progress = useSpring(scrollYProgress, { stiffness: 180, damping: 28, restDelta: 0.001 });
+  const reading = useMotionValue(0);
+  useScrollProgress({ target: railRef, from: [0, 0.66], to: [1, 0.66] }, (value) => reading.set(value));
+  const progress = useSpring(reading, { stiffness: 180, damping: 28, restDelta: 0.001 });
 
   useEffect(() => {
     const list = listRef.current;

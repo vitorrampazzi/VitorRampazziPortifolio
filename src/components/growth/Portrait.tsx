@@ -2,8 +2,8 @@ import Image from "next/image";
 import { Monogram } from "@/components/brand/Monogram";
 import { site } from "@/content/site";
 
-/** Same value in every portrait on the page, so the browser downloads one file. */
-const SIZES = "(min-width: 64rem) 29rem, 12rem";
+/** The photo takes about three quarters of the ring (`--stage` in globals.css). */
+const SIZES = "(min-width: 140rem) 45rem, (min-width: 64rem) 29rem, (min-width: 40rem) 20rem, 13rem";
 
 /**
  * Cut-out photo standing inside the disc, with the head above its edge.
@@ -12,7 +12,7 @@ const SIZES = "(min-width: 64rem) 29rem, 12rem";
 export function Portrait() {
   return (
     <div data-portrait="" className="portrait">
-      <span aria-hidden="true" className="portrait-disc" />
+      <span aria-hidden="true" data-portrait-disc="" className="portrait-disc" />
       {site.photo ? (
         <div data-portrait-photo="" className="portrait-cut">
           <Image

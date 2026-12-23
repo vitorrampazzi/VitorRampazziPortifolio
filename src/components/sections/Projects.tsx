@@ -10,12 +10,12 @@ import { site } from "@/content/site";
 export function Projects() {
   return (
     <section id="projetos" aria-labelledby="projetos-title" className="relative z-10 overflow-x-clip border-t border-ediv-line bg-ediv-inset">
-      <div className="container-site py-24 lg:py-36">
+      <div className="container-site py-16 sm:py-24 lg:py-36">
         <SectionHeading id="projetos-title" title="Projetos">
           Produtos reais, apresentados com contexto, problema e a minha participação em cada um.
         </SectionHeading>
 
-        <div className="mt-16 flex flex-col gap-24 lg:mt-24 lg:gap-32">
+        <div className="mt-10 flex flex-col gap-16 sm:mt-16 sm:gap-24 lg:mt-24 lg:gap-32">
           {projects.map((project) => (
             <ProjectShowcase key={project.slug} project={project} />
           ))}

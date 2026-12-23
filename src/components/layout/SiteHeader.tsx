@@ -3,10 +3,11 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { motion, useScroll, useSpring } from "motion/react";
+import { motion } from "motion/react";
 import { Monogram } from "@/components/brand/Monogram";
 import { sections, site } from "@/content/site";
 import { cn } from "@/lib/cn";
+import { useScrollProgress } from "@/lib/use-scroll-progress";
 import { MobileMenu } from "./MobileMenu";
 
 export function SiteHeader() {
@@ -15,16 +16,18 @@ export function SiteHeader() {
 
   const headerRef = useRef<HTMLElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const progressRef = useRef<HTMLDivElement>(null);
 
   // The entrance animation only runs on the first page load of the home.
   const [intro, setIntro] = useState(isHome);
   const [scrolled, setScrolled] = useState(false);
-  const [onBlueprint, setOnBlueprint] = useState(false);
+  const [surface, setSurface] = useState<string | null>(null);
   const [visibleSection, setVisibleSection] = useState<string | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
 
-  const { scrollYProgress } = useScroll();
-  const progress = useSpring(scrollYProgress, { stiffness: 180, damping: 36, restDelta: 0.001 });
+  useScrollProgress({ from: [0, 0], to: [1, 1] }, (progress) => {
+    if (progressRef.current) progressRef.current.style.transform = `scaleX(${progress.toFixed(4)})`;
+  });
 
   // Background and color follow what is under the header.
   useEffect(() => {
@@ -38,22 +41,23 @@ export function SiteHeader() {
   }, [pathname]);
 
   useEffect(() => {
-    const under = new Set<Element>();
+    const under = new Set<HTMLElement>();
     // The top 4% of the screen is about half the height of the header.
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
-          if (entry.isIntersecting) under.add(entry.target);
-          else under.delete(entry.target);
+          const element = entry.target as HTMLElement;
+          if (entry.isIntersecting) under.add(element);
+          else under.delete(element);
         }
-        setOnBlueprint(under.size > 0);
+        setSurface([...under].at(-1)?.dataset.headerTheme ?? null);
       },
       { rootMargin: "0px 0px -96% 0px" },
     );
-    for (const element of document.querySelectorAll("[data-header-theme='blueprint']")) observer.observe(element);
+    for (const element of document.querySelectorAll("[data-header-theme]")) observer.observe(element);
     return () => {
       observer.disconnect();
-      setOnBlueprint(false);
+      setSurface(null);
     };
   }, [pathname]);
 
@@ -80,7 +84,9 @@ export function SiteHeader() {
   }, [isHome]);
 
   const active = isHome ? visibleSection : pathname.startsWith("/projetos/") ? "projetos" : null;
-  const blueprint = onBlueprint && !menuOpen;
+  const blueprint = surface === "blueprint" && !menuOpen;
+  // On the panel of the docked stage the header needs no surface of its own.
+  const onStage = surface === "stage";
 
   const closeMenu = useCallback(() => {
     setMenuOpen(false);
@@ -98,14 +104,17 @@ export function SiteHeader() {
         onAnimationEnd={() => setIntro(false)}
         className={cn(
           "site-header fixed inset-x-0 top-0 z-50 border-b",
+          // Solid below lg: the blur costs too much on phones and, without it, titles would show through.
           blueprint
-            ? "border-ediv-line bg-ediv-graphic-surface/80 text-ediv-text backdrop-blur-md"
+            ? "border-ediv-line bg-ediv-graphic-surface/80 text-ediv-text max-lg:bg-ediv-graphic-surface lg:backdrop-blur-md"
             : scrolled
-              ? "border-ediv-line bg-ediv-chrome text-ediv-text backdrop-blur-md"
+              ? "border-ediv-line bg-ediv-chrome text-ediv-text max-lg:bg-ediv-canvas lg:backdrop-blur-md"
               : "border-transparent text-ediv-text",
+          onStage && "docked:border-transparent docked:bg-transparent",
         )}
       >
-        <div className="container-site flex h-[4.5rem] items-center justify-between gap-6">
+        {/* Sizes below follow the room in the bar, so enlarged text also fits. */}
+        <div className="container-site @container flex h-[var(--header)] items-center justify-between gap-2 sm:gap-6">
           <HomeLink isHome={isHome} />
 
           <nav aria-label="Seções" className="hidden lg:block">
@@ -158,7 +167,7 @@ export function SiteHeader() {
             </ul>
           </nav>
 
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-2">
             {isHome ? (
               <a href="#contato" className={ctaClassName}>
                 Fale comigo
@@ -175,7 +184,7 @@ export function SiteHeader() {
               aria-expanded={menuOpen}
               aria-controls="menu-principal"
               className={cn(
-                "inline-flex h-10 items-center gap-2.5 rounded-full border px-4 text-[0.95rem] font-[580] font-wide transition-colors lg:hidden",
+                "inline-flex h-11 items-center gap-2.5 rounded-full border px-4 text-[0.95rem] font-[580] font-wide transition-colors active:bg-ediv-hover @max-[17.3rem]:px-3.5 lg:hidden",
                 blueprint ? "border-ediv-border hover:bg-ediv-hover" : "border-ediv-border hover:border-ediv-control-border",
               )}
             >
@@ -183,18 +192,19 @@ export function SiteHeader() {
                 <span className="h-px w-full bg-current" />
                 <span className="h-px w-2/3 bg-current" />
               </span>
-              Menu
+              <span className="@max-[17.3rem]:sr-only">Menu</span>
             </button>
           </div>
         </div>
 
-        <motion.div
+        <div
+          ref={progressRef}
           aria-hidden
-          style={{ scaleX: progress, originX: 0 }}
+          style={{ transform: "scaleX(0)" }}
           className={cn(
-            "absolute inset-x-0 -bottom-px h-px transition-opacity duration-300",
-            "bg-ediv-accent",
+            "absolute inset-x-0 -bottom-px h-px origin-left bg-ediv-accent transition-opacity duration-300",
             scrolled ? "opacity-100" : "opacity-0",
+            onStage && "docked:opacity-0",
           )}
         />
       </header>
@@ -207,11 +217,13 @@ export function SiteHeader() {
 function HomeLink({ isHome }: { isHome: boolean }) {
   const content = (
     <>
-      <Monogram className="size-7 transition-transform duration-500 ease-out-expo group-hover:rotate-[-8deg]" />
-      <span className="text-[1.05rem] font-[620] font-expanded leading-[1.15] tracking-[-0.02em]">{site.name}</span>
+      <Monogram className="size-7 shrink-0 transition-transform duration-500 ease-out-expo group-hover:rotate-[-8deg]" />
+      <span className="text-[1.05rem] font-[620] font-expanded leading-[1.15] tracking-[-0.02em] @max-[19.5rem]:text-[0.92rem]">
+        {site.name}
+      </span>
     </>
   );
-  const className = "group flex items-center gap-3 rounded-md";
+  const className = "group flex h-11 items-center gap-3 rounded-md";
 
   if (isHome) {
     return (
