@@ -19,7 +19,7 @@ export function SectionHeading({ id, title, children, className, inverse = false
         </h2>
       </Reveal>
       {children ? (
-        <Reveal delay={0.12} className="lg:col-span-5 lg:col-start-8 lg:self-end">
+        <Reveal delay={1} className="lg:col-span-5 lg:col-start-8 lg:self-end">
           <p className={cn("text-lead", inverse ? "text-ediv-muted" : "text-ediv-muted")}>{children}</p>
         </Reveal>
       ) : null}

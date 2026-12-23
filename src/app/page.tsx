@@ -1,4 +1,5 @@
 import { ViewTransition } from "react";
+import { GrowthScene } from "@/components/growth/GrowthScene";
 import { Hero } from "@/components/hero/Hero";
 import { About } from "@/components/sections/About";
 import { Contact } from "@/components/sections/Contact";
@@ -11,9 +12,11 @@ export default function HomePage() {
   return (
     <ViewTransition enter={pageTransition} exit={pageTransition} default="none">
       <main id="conteudo" tabIndex={-1} className="outline-none">
-        <Hero />
-        <About />
-        <Stack />
+        <GrowthScene>
+          <Hero />
+          <About />
+          <Stack />
+        </GrowthScene>
         <Projects />
         <Journey />
         <Contact />

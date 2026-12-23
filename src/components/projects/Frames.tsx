@@ -12,14 +12,14 @@ type BrowserFrameProps = {
   address?: string;
   sizes: string;
   preload?: boolean;
-  /** Scroll through a tall capture when the parent `.group` is hovered. */
-  scrollOnHover?: boolean;
+  /** Scrolls a tall capture along with the page (see `.capture` in globals.css). */
+  scrollThrough?: boolean;
   className?: string;
 };
 
-export function BrowserFrame({ image, address, sizes, preload, scrollOnHover, className }: BrowserFrameProps) {
+export function BrowserFrame({ image, address, sizes, preload, scrollThrough, className }: BrowserFrameProps) {
   const visible = (VIEWPORT_RATIO * image.width) / image.height;
-  const shift = scrollOnHover && visible < 1 ? (1 - visible) * 100 : 0;
+  const shift = scrollThrough && visible < 1 ? (1 - visible) * 100 : 0;
 
   return (
     <div
@@ -37,11 +37,7 @@ export function BrowserFrame({ image, address, sizes, preload, scrollOnHover, cl
       </div>
       <div className="relative aspect-[16/10] overflow-hidden bg-ediv-surface">
         <div
-          className={cn(
-            "absolute inset-x-0 top-0",
-            shift > 0 &&
-              "transition-[translate] duration-[1200ms] ease-in-out-quart motion-safe:group-hover:[translate:0_var(--shift)] motion-safe:group-hover:duration-[7000ms] motion-safe:group-focus-visible:[translate:0_var(--shift)] motion-safe:group-focus-visible:duration-[7000ms]",
-          )}
+          className={cn("absolute inset-x-0 top-0", shift > 0 && "capture")}
           style={shift > 0 ? ({ "--shift": `-${shift.toFixed(2)}%` } as CSSProperties) : undefined}
         >
           <Image

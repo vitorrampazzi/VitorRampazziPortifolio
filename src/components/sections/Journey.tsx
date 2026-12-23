@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { LeafMark } from "@/components/ui/LeafMark";
 import { Reveal } from "@/components/ui/Reveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { journey } from "@/content/journey";
@@ -7,7 +8,7 @@ import { TimelineRail } from "./TimelineRail";
 
 export function Journey() {
   return (
-    <section id="trajetoria" aria-labelledby="trajetoria-title" className="relative z-10 border-t border-ediv-line bg-ediv-canvas">
+    <section id="trajetoria" aria-labelledby="trajetoria-title" className="relative z-10 overflow-x-clip border-t border-ediv-line bg-ediv-canvas">
       <div className="container-site py-24 lg:py-36">
         <SectionHeading id="trajetoria-title" title="Trajetória">
           Formação, experiência profissional e projetos.
@@ -27,16 +28,19 @@ function TimelineEntry({ item }: { item: JourneyItem }) {
 
   return (
     <li className="grid grid-cols-[1.25rem_minmax(0,1fr)] gap-x-5 pb-16 last:pb-0 lg:grid-cols-[14rem_1.25rem_minmax(0,1fr)] lg:gap-x-10 lg:pb-20">
-      <div className="hidden pt-0.5 text-right lg:block">
+      <Reveal className="hidden pt-0.5 text-right lg:block">
         <p className="font-[620] font-wide">{item.track}</p>
         {when ? <p className="mt-1 text-[0.95rem] text-ediv-muted">{when}</p> : null}
-      </div>
+      </Reveal>
 
       <div className="flex justify-center pt-2">
-        <span data-node="" className="timeline-node relative z-[1] size-3 border border-ediv-control-border bg-ediv-canvas" />
+        <span data-node="" aria-hidden="true" className="timeline-node">
+          <LeafMark filled className="timeline-leaf" />
+          <LeafMark filled className="timeline-leaf timeline-leaf-left" />
+        </span>
       </div>
 
-      <Reveal>
+      <Reveal variant="side">
         <p className="text-[0.95rem] font-[620] font-wide lg:hidden">
           {item.track}
           {when ? <span className="font-normal text-ediv-muted">, {when}</span> : null}
@@ -46,10 +50,10 @@ function TimelineEntry({ item }: { item: JourneyItem }) {
         <p className="mt-4 max-w-[62ch]">{item.description}</p>
         {item.tags?.length ? (
           <ul aria-label="Tecnologias" className="mt-5 flex flex-wrap gap-2">
-            {item.tags.map((tag) => (
-              <li key={tag} className="rounded-full border border-ediv-border px-3 py-1 text-sm">
+            {item.tags.map((tag, index) => (
+              <Reveal as="li" key={tag} delay={index * 0.5} className="rounded-full border border-ediv-border px-3 py-1 text-sm">
                 {tag}
-              </li>
+              </Reveal>
             ))}
           </ul>
         ) : null}

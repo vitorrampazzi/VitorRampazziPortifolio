@@ -4,15 +4,16 @@ Site pessoal de Vitor Rampazzi: quem sou, trajetória, tecnologias, projetos e c
 
 No ar em <https://vitor-rampazzi.vercel.app>.
 
-A identidade parte da ideia de **planta e produto**: o papel claro é o produto pronto, o azul-cobalto é a estrutura por trás dele. No hero, a página nasce como planta técnica e vira produto; a lente que segue o cursor (ou o botão "Mostrar estrutura", no celular e no teclado) revela a estrutura de novo.
+A identidade conversa com a [Escola do Dividendo](https://escoladodividendo.com.br): a mesma paleta, o anel e a árvore. A página conta uma história que acompanha a rolagem: o retrato dentro do anel vira uma semente, a semente vira uma árvore, e cada camada de tecnologias é um galho. Depois, o projeto se abre a partir de um círculo, a trajetória cresce como um caule e folhas soltas montam o monograma VR no contato.
 
 ## Stack
 
 - [Next.js 16](https://nextjs.org) (App Router, Cache Components) com React 19 e TypeScript
 - Tailwind CSS 4
-- [Motion](https://motion.dev) para as animações, respeitando `prefers-reduced-motion`
+- Canvas 2D para a árvore e as folhas, sem biblioteca gráfica
+- Animações ligadas à rolagem do próprio CSS para os textos, e [Motion](https://motion.dev) para as interações. Tudo respeita `prefers-reduced-motion`
 - [Lucide](https://lucide.dev) para os ícones
-- Vitest para os testes de conteúdo
+- Vitest para os testes de conteúdo e da árvore
 
 ## Rodando localmente
 
@@ -32,7 +33,7 @@ O site abre em <http://localhost:3000>.
 | `npm run start` | Serve o build de produção |
 | `npm run lint` | ESLint |
 | `npm run typecheck` | Gera os tipos das rotas e roda o TypeScript |
-| `npm run test` | Testes de conteúdo (Vitest) |
+| `npm run test` | Testes de conteúdo e da árvore (Vitest) |
 | `npm run check` | Lint, tipos e testes em sequência |
 | `npm run icons` | Regenera favicon e ícones a partir do monograma |
 
@@ -58,27 +59,32 @@ Campos vazios (`""` ou listas vazias) não aparecem no site. Assim dá para deix
 
 O card na home, a página `/projetos/<slug>`, a imagem de compartilhamento e a entrada no sitemap são gerados automaticamente.
 
+### Tecnologias e a árvore
+
+A árvore é gerada a partir de [`skills.ts`](src/content/skills.ts): cada camada vira um galho e cada tecnologia, um tufo de folhas com o nome. Para incluir uma tecnologia, basta acrescentar o item na camada; o desenho se ajusta sozinho.
+
 ### Foto pessoal
 
-Salve a foto em `public/images/` e troque `photo: null` em [`site.ts`](src/content/site.ts) pelo objeto do comentário logo acima. Enquanto não houver foto, o espaço mostra a construção do monograma VR.
+A foto fica em `public/images/vitor-rampazzi.webp`, recortada e com fundo transparente, para a cabeça passar na frente do anel. Para trocar, salve outra imagem com fundo transparente e atualize `photo` em [`site.ts`](src/content/site.ts). Com `photo: null`, o espaço mostra o monograma VR.
 
 ### E-mail
 
-Preencha `contact.email` em [`site.ts`](src/content/site.ts). Com o campo vazio, o e-mail não aparece no site.
+O endereço da seção de contato fica em `contact.email`, em [`site.ts`](src/content/site.ts). Com o campo vazio, o e-mail não aparece no site.
 
 ### Monograma e ícones
 
-O monograma VR é desenhado em [`src/components/brand/Monogram.tsx`](src/components/brand/Monogram.tsx). Se mudar o desenho, atualize também `src/app/icon.svg`, `src/lib/og.tsx` e `scripts/generate-icons.mjs` e rode `npm run icons`.
+O desenho do monograma VR fica em [`src/lib/monogram.ts`](src/lib/monogram.ts), usado no cabeçalho e nas folhas do contato. Se mudar o desenho, atualize também `src/app/icon.svg`, `src/lib/og.tsx` e `scripts/generate-icons.mjs` e rode `npm run icons`.
 
 ## Estrutura
 
 ```
 src/
   app/          rotas, metadata, imagens de compartilhamento, sitemap, robots e manifest
-  components/   brand, layout, hero, sections, projects e ui
+  components/   brand, growth, layout, hero, sections, projects e ui
+                (growth: anel, retrato e o motor que liga a árvore à rolagem)
   content/      dados editáveis do site
-  lib/          fontes, URL do site e utilitários
-tests/          testes de conteúdo
+  lib/          fontes, URL do site, desenho da árvore e utilitários
+tests/          testes de conteúdo e da árvore
 scripts/        geração de ícones
 ```
 

@@ -3,14 +3,18 @@ import { ArrowUpRight, Mail } from "lucide-react";
 import { GitHubIcon, LinkedInIcon } from "@/components/ui/icons";
 import { Reveal } from "@/components/ui/Reveal";
 import { githubHandle, linkedinHandle, site } from "@/content/site";
-import { ContactLight, CopyEmailButton } from "./ContactInteractions";
+import { cn } from "@/lib/cn";
+import { CopyEmailButton } from "./CopyEmailButton";
+import { LeafMonogram } from "./LeafMonogram";
 
 type ContactLink = {
   label: string;
-  detail: string;
+  detail: ReactNode;
   href: string;
   icon: ReactNode;
   external: boolean;
+  /** Lets a long detail break into two lines instead of being cut. */
+  wrapDetail?: boolean;
 };
 
 export function Contact() {
@@ -32,12 +36,19 @@ export function Contact() {
   ];
 
   if (site.contact.email) {
+    const [user, domain] = site.contact.email.split("@");
     links.push({
       label: "E-mail",
-      detail: site.contact.email,
+      detail: (
+        <>
+          {user}@<wbr />
+          {domain}
+        </>
+      ),
       href: `mailto:${site.contact.email}`,
       icon: <Mail aria-hidden className="size-[1.1rem]" strokeWidth={1.75} />,
       external: false,
+      wrapDetail: true,
     });
   }
 
@@ -47,57 +58,57 @@ export function Contact() {
       aria-labelledby="contato-title"
       data-surface="blueprint"
       data-header-theme="blueprint"
-      className="bg-blueprint relative z-10 overflow-hidden text-ediv-text"
+      className="bg-blueprint relative z-10 overflow-clip text-ediv-text"
     >
-      <ContactLight />
-      <div className="container-site relative py-24 lg:py-40">
-        <div className="grid gap-14 lg:grid-cols-12 lg:gap-8">
-          <div className="lg:col-span-7">
-            <Reveal variant="wipe">
-              <h2 id="contato-title" className="text-display max-w-[12ch]">
-                Vamos construir algo juntos?
-              </h2>
-            </Reveal>
-            <Reveal delay={0.12}>
-              <p className="mt-8 max-w-[40ch] text-lead text-ediv-muted">
-                Me chame para conversar sobre oportunidades, projetos ou tecnologia.
-              </p>
-            </Reveal>
-          </div>
+      {/* Sem `relative` aqui: o canvas das folhas ocupa a seção inteira. */}
+      <div className="container-site grid gap-12 py-24 lg:min-h-svh lg:grid-cols-12 lg:items-center lg:gap-8 lg:py-32">
+        <div className="lg:order-2 lg:col-span-6 lg:col-start-7">
+          <LeafMonogram className="stage mx-auto w-[min(72vw,24rem)] lg:w-[min(100%,36rem,100svh-10rem)]" />
+        </div>
 
-          <div className="lg:col-span-5 lg:self-end">
-            <Reveal variant="line" className="h-px bg-ediv-line" />
-            <ul>
-              {links.map((link, index) => (
-                <Reveal as="li" key={link.label} delay={0.08 + index * 0.06} className="relative border-b border-ediv-line">
-                  <div className="flex items-center gap-4">
-                    <a
-                      href={link.href}
-                      {...(link.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                      className="group flex min-w-0 flex-1 items-center gap-5 py-6 after:absolute after:inset-0 after:content-['']"
-                    >
-                      <span className="flex size-12 shrink-0 items-center justify-center rounded-full border border-ediv-border transition-colors duration-300 group-hover:border-ediv-control-border group-hover:bg-ediv-primary group-hover:text-ediv-on-accent">
-                        {link.icon}
+        <div className="relative z-[1] lg:order-1 lg:col-span-6">
+          <Reveal variant="wipe">
+            <h2 id="contato-title" className="text-display max-w-[12ch]">
+              Vamos construir algo juntos?
+            </h2>
+          </Reveal>
+          <Reveal delay={1}>
+            <p className="mt-7 max-w-[40ch] text-lead text-ediv-muted">
+              Me chame para conversar sobre oportunidades, projetos ou tecnologia.
+            </p>
+          </Reveal>
+
+          <Reveal variant="line" className="mt-10 h-px bg-ediv-border lg:mt-12" />
+          <ul>
+            {links.map((link) => (
+              <Reveal as="li" key={link.label} className="relative border-b border-ediv-border">
+                <div className="flex items-center gap-2 sm:gap-4">
+                  <a
+                    href={link.href}
+                    {...(link.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                    className="group flex min-w-0 flex-1 items-center gap-3 py-5 after:absolute after:inset-0 after:content-[''] sm:gap-5"
+                  >
+                    <span className="flex size-10 shrink-0 items-center justify-center rounded-full border border-ediv-border bg-ediv-graphic-surface transition-colors duration-300 group-hover:border-ediv-control-border group-hover:bg-ediv-primary group-hover:text-ediv-on-accent sm:size-12">
+                      {link.icon}
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-[1.35rem] font-[600] font-wide leading-tight tracking-[-0.015em]">
+                        {link.label}
                       </span>
-                      <span className="min-w-0 flex-1">
-                        <span className="block text-[1.35rem] font-[600] font-wide leading-tight tracking-[-0.015em]">
-                          {link.label}
-                        </span>
-                        <span className="mt-0.5 block truncate text-ediv-muted">{link.detail}</span>
-                      </span>
-                      <ArrowUpRight
-                        aria-hidden
-                        className="size-6 shrink-0 transition-transform duration-300 ease-out-expo group-hover:-translate-y-1 group-hover:translate-x-1"
-                        strokeWidth={1.5}
-                      />
-                      {link.external ? <span className="sr-only"> (abre em nova aba)</span> : null}
-                    </a>
-                    {link.label === "E-mail" ? <CopyEmailButton email={site.contact.email} /> : null}
-                  </div>
-                </Reveal>
-              ))}
-            </ul>
-          </div>
+                      <span className={cn("mt-0.5 block text-ediv-muted", !link.wrapDetail && "truncate")}>{link.detail}</span>
+                    </span>
+                    <ArrowUpRight
+                      aria-hidden
+                      className="size-6 shrink-0 transition-transform duration-300 ease-out-expo group-hover:-translate-y-1 group-hover:translate-x-1"
+                      strokeWidth={1.5}
+                    />
+                    {link.external ? <span className="sr-only"> (abre em nova aba)</span> : null}
+                  </a>
+                  {link.label === "E-mail" ? <CopyEmailButton email={site.contact.email} /> : null}
+                </div>
+              </Reveal>
+            ))}
+          </ul>
         </div>
       </div>
     </section>

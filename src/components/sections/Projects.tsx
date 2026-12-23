@@ -9,7 +9,7 @@ import { site } from "@/content/site";
 
 export function Projects() {
   return (
-    <section id="projetos" aria-labelledby="projetos-title" className="relative z-10 border-t border-ediv-line bg-ediv-inset">
+    <section id="projetos" aria-labelledby="projetos-title" className="relative z-10 overflow-x-clip border-t border-ediv-line bg-ediv-inset">
       <div className="container-site py-24 lg:py-36">
         <SectionHeading id="projetos-title" title="Projetos">
           Produtos reais, apresentados com contexto, problema e a minha participação em cada um.

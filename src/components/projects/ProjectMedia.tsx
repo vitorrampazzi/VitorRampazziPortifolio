@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { ViewTransition, useRef, useState, type ReactNode } from "react";
-import { motion, useMotionValue, useScroll, useSpring, useTransform } from "motion/react";
+import { ViewTransition, useState, type ReactNode } from "react";
+import { motion, useMotionValue, useSpring } from "motion/react";
 import type { Project } from "@/content/types";
 import { cn } from "@/lib/cn";
 import { FINE_POINTER, useMediaQuery } from "@/lib/use-media-query";
@@ -14,11 +14,11 @@ type ProjectMediaProps = {
 };
 
 /**
- * Screenshots of a project: browser capture (links to the case page and morphs
- * into its hero) plus a phone capture with a little parallax.
+ * Screenshots of a project. The browser opens from a circle as it enters the
+ * screen, then its page scrolls with the reader (`.case-*` in globals.css). It
+ * links to the case page and morphs into its hero.
  */
 export function ProjectMedia({ project, browser, phone }: ProjectMediaProps) {
-  const ref = useRef<HTMLDivElement>(null);
   const finePointer = useMediaQuery(FINE_POINTER);
   const [hovering, setHovering] = useState(false);
 
@@ -27,12 +27,8 @@ export function ProjectMedia({ project, browser, phone }: ProjectMediaProps) {
   const labelX = useSpring(pointerX, { stiffness: 420, damping: 36 });
   const labelY = useSpring(pointerY, { stiffness: 420, damping: 36 });
 
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
-  const phoneY = useTransform(scrollYProgress, [0, 1], [48, -48]);
-
   return (
     <div
-      ref={ref}
       className={cn("relative", phone ? "pb-[14%] pr-[10%]" : null)}
       onPointerMove={(event) => {
         if (!finePointer) return;
@@ -41,24 +37,23 @@ export function ProjectMedia({ project, browser, phone }: ProjectMediaProps) {
         pointerY.set(event.clientY - rect.top);
       }}
     >
-      <Link
-        href={`/projetos/${project.slug}`}
-        transitionTypes={["nav-forward"]}
-        aria-label={`Ver o case ${project.name}`}
-        className={cn("group block rounded-[1.25rem]", finePointer && "cursor-none")}
-        onPointerEnter={() => setHovering(true)}
-        onPointerLeave={() => setHovering(false)}
-      >
-        <ViewTransition name={`projeto-${project.slug}`} share="morph" default="none">
-          <div className="transition-transform duration-700 ease-out-expo group-hover:-translate-y-1">{browser}</div>
-        </ViewTransition>
-      </Link>
+      <div className="relative">
+        <span aria-hidden="true" className="case-ring" />
+        <Link
+          href={`/projetos/${project.slug}`}
+          transitionTypes={["nav-forward"]}
+          aria-label={`Ver o case ${project.name}`}
+          className={cn("case-open group block rounded-[1.25rem]", finePointer && "cursor-none")}
+          onPointerEnter={() => setHovering(true)}
+          onPointerLeave={() => setHovering(false)}
+        >
+          <ViewTransition name={`projeto-${project.slug}`} share="morph" default="none">
+            <div>{browser}</div>
+          </ViewTransition>
+        </Link>
+      </div>
 
-      {phone ? (
-        <motion.div style={{ y: phoneY }} className="pointer-events-none absolute bottom-0 right-0 w-[27%] motion-reduce:transform-none!">
-          {phone}
-        </motion.div>
-      ) : null}
+      {phone ? <div className="case-phone pointer-events-none absolute bottom-0 right-0 w-[27%]">{phone}</div> : null}
 
       {finePointer ? (
         <motion.span

@@ -75,9 +75,8 @@ const structuredData = {
   ],
 };
 
-/** Without JavaScript, content that would animate in is simply shown. */
-const noScriptStyles =
-  "[data-reveal]{opacity:1!important;transform:none!important;clip-path:none!important}[data-scroll-words] span{opacity:1!important}";
+/** Without JavaScript, the words that light up with the scroll are simply shown. */
+const noScriptStyles = "[data-scroll-words] span{opacity:1!important}";
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
