@@ -4,7 +4,7 @@ import { ediv } from "@/styles/ediv-tokens";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: `${site.name}, portfólio`,
+    name: site.name,
     short_name: site.name,
     description: site.description,
     lang: site.locale,
