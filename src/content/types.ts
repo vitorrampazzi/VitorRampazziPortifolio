@@ -18,7 +18,7 @@ export type SiteConfig = {
   description: string;
   keywords: string[];
   locale: string;
-  /** Personal photo. When null, the hero shows the VR monogram drawing. */
+  /** Personal photo, cut out from its background. When null, the ring shows the VR monogram. */
   photo: ImageAsset | null;
   contact: {
     /** When empty, the e-mail does not appear anywhere on the site. */

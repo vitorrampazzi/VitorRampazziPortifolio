@@ -2,33 +2,44 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { motion, useMotionValueEvent, useScroll, useSpring } from "motion/react";
+import { LeafMark } from "@/components/ui/LeafMark";
+import { cn } from "@/lib/cn";
 
-type Rail = { top: number; height: number };
+/** Offsets are measured from the first node, in pixels. */
+type Rail = { top: number; height: number; nodes: number[]; leaves: number[] };
+
+/** Distance between the leaves of the stem, in pixels. */
+const LEAF_GAP = 92;
 
 /**
- * Vertical rail drawn from the first to the last `[data-node]` of the list.
- * The accent line follows the reading position and lights up each node it reaches.
+ * Stem that grows from the first to the last `[data-node]` of the list. It
+ * follows the reading position and opens the leaves of each point it reaches.
  */
 export function TimelineRail({ children, className }: { children: ReactNode; className?: string }) {
   const listRef = useRef<HTMLOListElement>(null);
   const railRef = useRef<HTMLDivElement>(null);
-  const [rail, setRail] = useState<Rail>({ top: 0, height: 0 });
+  const [rail, setRail] = useState<Rail>({ top: 0, height: 0, nodes: [], leaves: [] });
 
-  const { scrollYProgress } = useScroll({ target: railRef, offset: ["start 0.62", "end 0.62"] });
-  const progress = useSpring(scrollYProgress, { stiffness: 140, damping: 30, restDelta: 0.001 });
+  const { scrollYProgress } = useScroll({ target: railRef, offset: ["start 0.66", "end 0.66"] });
+  const progress = useSpring(scrollYProgress, { stiffness: 180, damping: 28, restDelta: 0.001 });
 
   useEffect(() => {
     const list = listRef.current;
     if (!list) return;
     const measure = () => {
-      const nodes = list.querySelectorAll<HTMLElement>("[data-node]");
-      if (nodes.length === 0) return;
       const listTop = list.getBoundingClientRect().top;
-      const first = nodes[0].getBoundingClientRect();
-      const last = nodes[nodes.length - 1].getBoundingClientRect();
-      const top = first.top + first.height / 2 - listTop;
-      const bottom = last.top + last.height / 2 - listTop;
-      setRail({ top, height: Math.max(0, bottom - top) });
+      const nodes = Array.from(list.querySelectorAll<HTMLElement>("[data-node]"), (node) => {
+        const rect = node.getBoundingClientRect();
+        return rect.top + rect.height / 2 - listTop;
+      });
+      if (nodes.length === 0) return;
+      const top = nodes[0];
+      const height = Math.max(0, nodes[nodes.length - 1] - top);
+      const count = Math.floor(height / LEAF_GAP);
+      const leaves = Array.from({ length: count }, (_, index) => ((index + 0.5) * height) / count)
+        // Each node already has its own pair of leaves.
+        .filter((leaf) => nodes.every((node) => Math.abs(node - top - leaf) > 34));
+      setRail({ top, height, nodes: nodes.map((node) => node - top), leaves });
     };
     const observer = new ResizeObserver(measure);
     observer.observe(list);
@@ -36,26 +47,25 @@ export function TimelineRail({ children, className }: { children: ReactNode; cla
   }, []);
 
   useMotionValueEvent(progress, "change", (value) => {
-    const list = listRef.current;
-    if (!list || rail.height === 0) return;
-    const listTop = list.getBoundingClientRect().top;
-    list.querySelectorAll<HTMLElement>("[data-node]").forEach((node) => {
-      const rect = node.getBoundingClientRect();
-      const position = (rect.top + rect.height / 2 - listTop - rail.top) / rail.height;
-      node.toggleAttribute("data-active", value > 0.001 && value >= position - 0.002);
-    });
+    if (rail.height === 0) return;
+    // The tip opens the leaves just before touching them.
+    const tip = value > 0.001 ? value * rail.height + 6 : -1;
+    const open = (points: NodeListOf<Element> | undefined, offsets: number[]) =>
+      points?.forEach((point, index) => point.toggleAttribute("data-active", offsets[index] <= tip));
+    open(listRef.current?.querySelectorAll("[data-node]"), rail.nodes);
+    open(railRef.current?.querySelectorAll("[data-leaf]"), rail.leaves);
   });
 
   return (
     <div className={className}>
       <div className="relative">
-        <div
-          ref={railRef}
-          aria-hidden="true"
-          className="timeline-rail pointer-events-none absolute w-px bg-ediv-border"
-          style={{ top: rail.top, height: rail.height }}
-        >
-          <motion.div className="absolute inset-0 origin-top bg-ediv-accent" style={{ scaleY: progress }} />
+        <div ref={railRef} aria-hidden="true" className="timeline-rail" style={{ top: rail.top, height: rail.height }}>
+          <motion.div className="timeline-stem" style={{ scaleY: progress }} />
+          {rail.leaves.map((leaf, index) => (
+            <span key={index} data-leaf="" className="timeline-bud" style={{ top: leaf }}>
+              <LeafMark filled className={cn("timeline-leaf", index % 2 === 1 && "timeline-leaf-left")} />
+            </span>
+          ))}
         </div>
         <ol ref={listRef} className="relative">
           {children}

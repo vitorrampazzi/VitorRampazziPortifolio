@@ -3,8 +3,8 @@
 
 /* ==========================================================================
    Tokens
-   Canvas and surface carry the finished product; the accent marks the
-   blueprint, the structure underneath. The accent is never decoration.
+   The site shares the Escola do Dividendo palette and its mark: a tree that
+   grows inside a ring. The accent always marks growth, position or a link.
    Values live in src/styles/ediv-tokens.css (copy of the Escola palette).
    ========================================================================== */
 
@@ -39,28 +39,6 @@
 
   --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-martian), ui-monospace, SFMono-Regular, Menlo, monospace;
-}
-
-/* Animatable custom properties used by the hero blueprint. */
-@property --scan {
-  syntax: "<percentage>";
-  inherits: true;
-  initial-value: 100%;
-}
-@property --lr {
-  syntax: "<length>";
-  inherits: true;
-  initial-value: 0px;
-}
-@property --lx {
-  syntax: "<length>";
-  inherits: true;
-  initial-value: 0px;
-}
-@property --ly {
-  syntax: "<length>";
-  inherits: true;
-  initial-value: 0px;
 }
 
 /* ==========================================================================
@@ -119,6 +97,9 @@
    Utilities
    ========================================================================== */
 
+/* Laptops with little height left for the page. */
+@custom-variant short (@media (min-width: 64rem) and (max-height: 45rem));
+
 @utility container-site {
   width: 100%;
   max-width: 90rem;
@@ -135,6 +116,43 @@
   font-weight: 560;
   line-height: 0.95;
   letter-spacing: -0.035em;
+}
+
+/* Stand-ins for the headline while Archivo loads: a system font scaled to the
+   same width, so the line breaks (and everything below) stay put. */
+@font-face {
+  font-family: "Headline Fallback";
+  src: local("Arial"), local("Roboto");
+  size-adjust: 111.6%;
+  ascent-override: 78.7%;
+  descent-override: 18.8%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Headline Fallback Narrow";
+  src: local("Arial"), local("Roboto");
+  size-adjust: 103.3%;
+  ascent-override: 85%;
+  descent-override: 20.3%;
+  line-gap-override: 0%;
+}
+
+@utility text-hero {
+  font-family: Archivo, "Headline Fallback", var(--font-sans);
+  font-size: clamp(2.15rem, 0.95rem + 3.75vw, 4.5rem);
+  font-stretch: 116%;
+  font-weight: 560;
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+}
+
+@utility text-step {
+  font-size: clamp(1.7rem, 1.25rem + 1.5vw, 2.6rem);
+  font-stretch: 112%;
+  font-weight: 570;
+  line-height: 1.04;
+  letter-spacing: -0.025em;
 }
 
 @utility text-title {
@@ -220,7 +238,7 @@
 }
 
 .site-header[data-intro="true"] {
-  animation: header-in 0.7s var(--ease-out-expo) 1.05s backwards;
+  animation: header-in 0.7s var(--ease-out-expo) 0.15s backwards;
 }
 
 @keyframes header-in {
@@ -231,215 +249,367 @@
 }
 
 /* ==========================================================================
-   Hero: surface and blueprint
-   The blueprint layer is the same composition drawn as a technical drawing.
-   --scan reveals it top-down (intro / toggle); --lr, --lx, --ly draw the lens.
+   Hero
+   Text is readable from the first paint: the entrance only moves it.
    ========================================================================== */
 
-.hero-stage {
-  position: relative;
-  isolation: isolate;
-  transition:
-    --scan 1.05s var(--ease-in-out-quart),
-    --lr 0.5s var(--ease-out-expo);
+.hero-word {
+  display: inline-block;
+  animation: hero-word 0.9s var(--ease-out-expo) calc(var(--d, 0) * 55ms) backwards;
 }
 
-.hero-stage[data-mode="blueprint"] {
-  --scan: 0%;
-}
-
-.hero-stage[data-lens="on"]:not([data-mode="blueprint"]) {
-  --lr: clamp(6.5rem, 9vw, 9.5rem);
-  cursor: crosshair;
-}
-
-.hero-stage[data-lens="on"] :is(a, button) {
-  cursor: pointer;
-}
-
-.hero-stage[data-intro="play"] {
-  animation: hero-compile 1.2s var(--ease-in-out-quart) 0.75s backwards;
-}
-
-@keyframes hero-compile {
+@keyframes hero-word {
   from {
-    --scan: 0%;
+    transform: translateY(0.42em);
   }
-  to {
-    --scan: 100%;
-  }
-}
-
-.hero-blueprint {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  overflow: hidden;
-  pointer-events: none;
-  color: var(--ediv-accent);
-  -webkit-mask-image:
-    linear-gradient(to bottom, transparent var(--scan), #000 var(--scan)),
-    radial-gradient(circle var(--lr) at var(--lx) var(--ly), #000 calc(100% - 0.75px), transparent 100%);
-  mask-image:
-    linear-gradient(to bottom, transparent var(--scan), #000 var(--scan)),
-    radial-gradient(circle var(--lr) at var(--lx) var(--ly), #000 calc(100% - 0.75px), transparent 100%);
-}
-
-.hero-scanline {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: var(--scan);
-  z-index: 3;
-  height: 1px;
-  pointer-events: none;
-  background: var(--ediv-accent);
-  box-shadow:
-    0 0 0 1px color-mix(in srgb, var(--ediv-accent) 55%, transparent),
-    0 0 32px 6px color-mix(in srgb, var(--ediv-accent) 45%, transparent);
-  opacity: 0;
-  transition: opacity 0.25s ease;
-}
-
-.hero-stage[data-intro="play"] .hero-scanline {
-  animation: scanline 1.2s linear 0.75s backwards;
-}
-
-.hero-stage[data-scanning="true"] .hero-scanline {
-  opacity: 1;
-}
-
-@keyframes scanline {
-  0% {
-    opacity: 0;
-  }
-  6%,
-  92% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-  }
-}
-
-.hero-lens {
-  position: absolute;
-  left: 0;
-  top: 0;
-  z-index: 4;
-  width: calc(var(--lr) * 2);
-  height: calc(var(--lr) * 2);
-  translate: calc(var(--lx) - var(--lr)) calc(var(--ly) - var(--lr));
-  border: 1px solid color-mix(in srgb, var(--ediv-accent) 95%, transparent);
-  border-radius: 9999px;
-  box-shadow:
-    0 0 0 1px color-mix(in srgb, var(--ediv-accent) 60%, transparent),
-    0 24px 60px -18px color-mix(in srgb, var(--ediv-text) 55%, transparent);
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.3s ease;
-}
-
-.hero-lens::before,
-.hero-lens::after {
-  content: "";
-  position: absolute;
-  background: color-mix(in srgb, var(--ediv-accent) 55%, transparent);
-}
-
-.hero-lens::before {
-  left: 50%;
-  top: 50%;
-  width: 1px;
-  height: 22px;
-  translate: -50% -50%;
-}
-
-.hero-lens::after {
-  left: 50%;
-  top: 50%;
-  width: 22px;
-  height: 1px;
-  translate: -50% -50%;
-}
-
-.hero-stage[data-lens="on"]:not([data-mode="blueprint"]) .hero-lens {
-  opacity: 1;
-}
-
-.hero-lens-label {
-  position: absolute;
-  left: 100%;
-  top: 100%;
-  translate: -18% -18%;
-  white-space: nowrap;
-  padding: 0.2rem 0.45rem;
-  border-radius: 0.25rem;
-  background: var(--ediv-text);
-  color: var(--ediv-canvas);
-}
-
-/* Keyboard focus stays visible above the blueprint layer. */
-.hero-surface :focus-visible {
-  position: relative;
-  z-index: 5;
-}
-
-/* Blueprint drawing details */
-.bp-lines {
-  border-radius: 2px;
-  background: color-mix(in srgb, var(--ediv-accent) 20%, transparent);
-  -webkit-box-decoration-break: clone;
-  box-decoration-break: clone;
 }
 
 @media (max-width: 30rem) {
-  .hero-display {
-    font-stretch: 106%;
+  .text-hero {
+    font-family: Archivo, "Headline Fallback Narrow", var(--font-sans);
+    /* Follows the width, so the headline breaks into the same three lines on every phone. */
+    font-size: max(1.75rem, 8.9vw);
+    font-stretch: 108%;
   }
 }
 
+.scroll-cue-track {
+  position: relative;
+  width: 1px;
+  height: 2.75rem;
+  overflow: hidden;
+  background: var(--ediv-border);
+}
+
+.scroll-cue-seed {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(transparent, var(--ediv-accent));
+  animation: seed-fall 2.6s var(--ease-in-out-quart) infinite;
+}
+
+@keyframes seed-fall {
+  from {
+    transform: translateY(-101%);
+  }
+  to {
+    transform: translateY(101%);
+  }
+}
+
+/* Large outlined numerals (404). */
 .bp-outline {
   color: transparent;
   -webkit-text-stroke: 1px color-mix(in srgb, var(--ediv-accent) 95%, transparent);
 }
 
-.bp-word {
-  outline: 1px dashed color-mix(in srgb, var(--ediv-accent) 34%, transparent);
-  outline-offset: -1px;
+/* ==========================================================================
+   Stage: ring, portrait and tree
+   The box is 1000 units wide (see src/lib/tree/layout.ts); percentages below
+   follow that scale. Scroll-linked values are written by growth/engine.ts.
+   ========================================================================== */
+
+.stage {
+  position: relative;
+  aspect-ratio: 1;
+  container-type: inline-size;
 }
 
-.bp-box {
-  outline: 1px dashed color-mix(in srgb, var(--ediv-accent) 50%, transparent);
-  outline-offset: 4px;
+.ring-arc {
+  animation: ring-draw 1.4s var(--ease-out-expo) 0.2s backwards;
 }
 
-.bp-spec {
-  position: absolute;
-  white-space: nowrap;
-  color: var(--ediv-muted);
-}
-
-.hero-stage[data-intro="play"] .bp-enter {
-  animation: bp-enter 0.6s var(--ease-out-expo) backwards;
-  animation-delay: calc(var(--d, 0) * 1ms);
-}
-
-@keyframes bp-enter {
+@keyframes ring-draw {
   from {
-    opacity: 0;
-    translate: 0 6px;
+    stroke-dashoffset: 1;
   }
 }
 
-.hero-stage[data-intro="play"] .bp-col {
-  animation: bp-col 0.9s var(--ease-out-expo) backwards;
-  animation-delay: calc(var(--d, 0) * 1ms);
+.ring-orbit,
+.ring-soil {
+  transform-box: view-box;
+  transform-origin: 50% 50%;
 }
 
-@keyframes bp-col {
+.ring-orbit,
+.ring-signal {
+  translate: calc(var(--tilt-x, 0) * 0.7%) calc(var(--tilt-y, 0) * 0.7%);
+}
+
+.ring-orbit {
+  animation: ring-turn 1.6s var(--ease-out-expo) backwards;
+}
+
+@keyframes ring-turn {
   from {
-    scale: 1 0;
+    rotate: -50deg;
+  }
+}
+
+.ring-signal {
+  pointer-events: none;
+  animation: ring-signal 26s linear infinite;
+}
+
+@keyframes ring-signal {
+  to {
+    rotate: 360deg;
+  }
+}
+
+.ring-fact-fill {
+  transform-box: fill-box;
+  transform-origin: center;
+  scale: 0;
+  transition: scale 0.6s var(--ease-out-expo);
+}
+
+.ring-fact[data-on] .ring-fact-fill {
+  scale: 1;
+}
+
+.ring-fact {
+  transition: opacity 0.4s ease;
+}
+
+.ring-fact[data-gone] {
+  opacity: 0;
+}
+
+.portrait {
+  position: absolute;
+  left: 12.8%;
+  top: -0.7%;
+  width: 74.4%;
+  height: 87.9%;
+  /* Center of the disc, not of the box: the head stands above it. */
+  transform-origin: 50% 57.7%;
+}
+
+.portrait-disc {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--ediv-primary) calc(var(--seed, 0) * 100%), var(--ediv-graphic-surface));
+}
+
+.portrait-cut {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 0 0 50% 50% / 0 0 42.33% 42.33%;
+}
+
+.portrait-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 100%;
+  transform-origin: 50% 100%;
+  scale: 1.02;
+  translate: calc(var(--tilt-x, 0) * -0.8%) calc(max(0, var(--tilt-y, 0)) * 0.8%);
+  animation: portrait-rise 1.2s var(--ease-out-expo) 0.1s backwards;
+}
+
+@keyframes portrait-rise {
+  from {
+    transform: translateY(14%);
+  }
+}
+
+.portrait-monogram {
+  position: absolute;
+  inset-inline: 22%;
+  bottom: 17%;
+  aspect-ratio: 1;
+}
+
+.tree-canvas {
+  position: absolute;
+  /* 80 units of overscan on each side (OVERSCAN in engine.ts). */
+  inset: -8%;
+  width: 116%;
+  height: 116%;
+}
+
+.tree-label {
+  position: absolute;
+  padding: 0.24em 0.68em 0.28em;
+  border: 1px solid var(--ediv-border);
+  border-radius: 999px;
+  background: var(--ediv-canvas);
+  color: var(--ediv-text);
+  font-size: max(0.625rem, 2.25cqw);
+  font-weight: 590;
+  line-height: 1.3;
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translate(-50%, -20%) scale(0.6);
+  transition:
+    opacity 0.25s ease,
+    transform 0.55s var(--ease-out-expo);
+}
+
+.tree-label[data-on] {
+  opacity: 1;
+  transform: translate(-50%, -50%);
+}
+
+/* Text slides under the pinned tree on narrow screens and fades before it. */
+.stack-tree::after {
+  content: "";
+  position: absolute;
+  inset: 100% 0 auto;
+  height: 2rem;
+  pointer-events: none;
+  background: linear-gradient(var(--ediv-canvas), transparent);
+}
+
+/* ==========================================================================
+   Skill steps
+   growth/engine.ts fills the line of each step and sets `--on` (0–1) on each
+   skill as its tuft opens. Without JavaScript everything stays visible.
+   ========================================================================== */
+
+.growth-step {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 54svh;
+  padding-block: 2.5rem;
+  padding-left: 1.5rem;
+}
+
+.growth-step::before,
+.growth-step-fill {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  width: 2px;
+  background: var(--ediv-line);
+}
+
+.growth-step-fill {
+  background: var(--ediv-accent);
+  transform-origin: top;
+}
+
+@media (min-width: 64rem) {
+  .growth-step {
+    min-height: 70svh;
+    padding-left: 2.25rem;
+  }
+
+  .growth-step-last {
+    min-height: calc(100svh - 4.5rem);
+  }
+}
+
+.sprout {
+  opacity: var(--on, 1);
+  translate: calc((1 - var(--on, 1)) * -1rem) 0;
+}
+
+.sprout-leaf {
+  transform-origin: 10% 90%;
+  scale: var(--on, 1);
+  rotate: calc((1 - var(--on, 1)) * -70deg);
+}
+
+/* ==========================================================================
+   Scroll reveals
+   Tied to the scroll by the browser itself. Without support, or with reduced
+   motion, the content is simply there.
+   ========================================================================== */
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) and (animation-range: entry 0% cover 30%) {
+    .reveal {
+      --shift: calc(var(--lag, 0) * 5%);
+      animation: reveal-rise linear both;
+      animation-timeline: view();
+      animation-range: entry calc(4% + var(--shift)) cover calc(26% + var(--shift));
+    }
+
+    .reveal-wipe {
+      animation-name: reveal-wipe;
+    }
+
+    .reveal-line {
+      animation-name: reveal-line;
+      transform-origin: 0 50%;
+    }
+
+    .reveal-side {
+      animation-name: reveal-side;
+    }
+
+    /* The narrow hero folds into the ring as it leaves the screen. */
+    .hero-ring .ring-arc {
+      animation:
+        ring-draw 1.4s var(--ease-out-expo) 0.2s backwards,
+        ring-close linear both;
+      animation-timeline: auto, scroll(root);
+      animation-range: normal, 0 62svh;
+    }
+
+    .hero-ring .portrait-cut {
+      animation: portrait-sink linear both;
+      animation-timeline: scroll(root);
+      animation-range: 12svh 62svh;
+    }
+
+    .hero-ring .portrait-photo {
+      animation:
+        portrait-rise 1.2s var(--ease-out-expo) 0.1s backwards;
+    }
+  }
+}
+
+@keyframes reveal-rise {
+  from {
+    opacity: 0;
+    transform: translateY(2.75rem);
+  }
+}
+
+/* Negative insets keep descenders and overhangs visible once revealed. */
+@keyframes reveal-wipe {
+  from {
+    clip-path: inset(-15% 102% -25% -2%);
+  }
+  to {
+    clip-path: inset(-15% -2% -25% -2%);
+  }
+}
+
+@keyframes reveal-line {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes reveal-side {
+  from {
+    opacity: 0;
+    transform: translateX(3.5rem);
+  }
+}
+
+@keyframes ring-close {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes portrait-sink {
+  to {
+    transform: translateY(9%) scale(0.92);
   }
 }
 
@@ -448,26 +618,195 @@
    ========================================================================== */
 
 .timeline-rail {
-  left: calc(0.625rem - 0.5px);
+  position: absolute;
+  left: calc(0.625rem - 1.5px);
+  width: 3px;
+  border-radius: 3px;
+  background: var(--ediv-line);
+  pointer-events: none;
 }
 
 @media (min-width: 64rem) {
   .timeline-rail {
-    left: calc(17.125rem - 0.5px);
+    left: calc(17.125rem - 1.5px);
   }
 }
 
+.timeline-stem {
+  position: absolute;
+  inset: 0;
+  border-radius: 3px;
+  background: var(--ediv-accent);
+  transform-origin: top;
+}
+
 .timeline-node {
+  position: relative;
+  z-index: 1;
+  width: 0.875rem;
+  height: 0.875rem;
+  border: 2px solid var(--ediv-control-border);
+  border-radius: 999px;
+  background: var(--ediv-canvas);
   transition:
     background-color 0.3s ease,
-    border-color 0.3s ease,
-    scale 0.3s ease;
+    border-color 0.3s ease;
 }
 
 .timeline-node[data-active] {
   border-color: var(--ediv-accent);
   background: var(--ediv-accent);
-  scale: 1.15;
+}
+
+.timeline-bud {
+  position: absolute;
+  left: 50%;
+  width: 0;
+  height: 0;
+}
+
+/* The base of the leaf (14% 86% of its box) stays on the stem. */
+.timeline-leaf {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: -1;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin: -1.29rem 0 0 -0.21rem;
+  transform-origin: 14% 86%;
+  scale: 0;
+  rotate: 40deg;
+  transition:
+    scale 0.7s var(--ease-out-expo),
+    rotate 0.9s var(--ease-out-expo);
+}
+
+.timeline-node .timeline-leaf {
+  width: 1.9rem;
+  height: 1.9rem;
+  margin: -1.63rem 0 0 -0.27rem;
+}
+
+.timeline-leaf-left {
+  transform: scaleX(-1);
+}
+
+[data-active] > .timeline-leaf {
+  scale: 1;
+  rotate: 8deg;
+}
+
+[data-active] > .timeline-leaf-left {
+  rotate: -8deg;
+}
+
+/* ==========================================================================
+   Project case
+   ========================================================================== */
+
+.case-ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  aspect-ratio: 1;
+  width: 40%;
+  border: 2px solid var(--ediv-accent);
+  border-radius: 50%;
+  translate: -50% -50%;
+  opacity: 0;
+}
+
+.capture {
+  transition: translate 1.2s var(--ease-in-out-quart);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Browsers without scroll-driven animations scroll the capture on hover. */
+  .group:hover .capture,
+  .group:focus-visible .capture {
+    translate: 0 var(--shift);
+    transition-duration: 7s;
+  }
+
+  @supports (animation-timeline: view()) and (animation-range: entry 0% cover 30%) {
+    .case-view {
+      view-timeline: --case block;
+    }
+
+    .case-open,
+    .case-ring,
+    .case-phone,
+    .capture {
+      /* Longhands: the CSS compiler turns a shorthand without a name into `none`. */
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: --case;
+      animation-range: cover 6% cover 33%;
+    }
+
+    .case-open {
+      animation-name: case-open;
+    }
+
+    .case-ring {
+      animation-name: case-ring;
+    }
+
+    .case-phone {
+      animation-name: case-phone;
+      animation-range: cover 16% cover 44%;
+    }
+
+    .capture {
+      animation-name: capture-scroll;
+      animation-range: cover 33% cover 80%;
+    }
+  }
+}
+
+@keyframes case-open {
+  from {
+    clip-path: circle(17% at 50% 50%);
+  }
+  to {
+    clip-path: circle(96% at 50% 50%);
+  }
+}
+
+@keyframes case-ring {
+  from {
+    width: 33%;
+    opacity: 1;
+  }
+  38% {
+    opacity: 1;
+  }
+  /* Gone before it leaves the column and crosses the text. */
+  58% {
+    opacity: 0;
+  }
+  to {
+    width: 172%;
+    opacity: 0;
+  }
+}
+
+@keyframes case-phone {
+  from {
+    opacity: 0;
+    transform: translateY(58%) rotate(11deg);
+  }
+  /* Solid early: a see-through phone over the browser is hard to read. */
+  18% {
+    opacity: 1;
+  }
+}
+
+@keyframes capture-scroll {
+  to {
+    translate: 0 var(--shift);
+  }
 }
 
 /* ==========================================================================
@@ -558,14 +897,14 @@
     transition-delay: 0s !important;
   }
 
-  .hero-stage,
-  .site-header {
+  .site-header,
+  .hero-word,
+  .portrait-photo,
+  .ring-arc,
+  .ring-orbit,
+  .ring-signal,
+  .scroll-cue-seed {
     animation: none !important;
-  }
-
-  .hero-stage {
-    transform: none !important;
-    opacity: 1 !important;
   }
 
   [data-scroll-words] span {

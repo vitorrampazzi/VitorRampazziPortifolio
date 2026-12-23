@@ -125,23 +125,18 @@ export default async function ProjectPage({ params }: PageProps<"/projetos/[slug
             </dl>
           </header>
 
-          <div className="container-site mt-12 lg:mt-16">
+          <div className="case-view container-site mt-12 lg:mt-16">
             <ViewTransition name={`projeto-${project.slug}`} share="morph" default="none">
-              <div className="group">
+              <div>
                 <BrowserFrame
                   image={project.fullPage ?? project.cover}
                   address={host}
                   sizes="(min-width: 90rem) 84rem, 94vw"
                   preload
-                  scrollOnHover
+                  scrollThrough
                 />
               </div>
             </ViewTransition>
-            {project.fullPage ? (
-              <p className="mt-4 hidden text-sm text-ediv-muted [@media(hover:hover)]:block">
-                Passe o cursor sobre a imagem para percorrer a página inicial.
-              </p>
-            ) : null}
           </div>
 
           <div className="container-site flex flex-col gap-16 py-24 lg:gap-20 lg:py-32">
@@ -249,7 +244,7 @@ function CaseSection({ title, children }: { title: string; children: ReactNode }
       <Reveal variant="wipe" className="lg:col-span-4">
         <h2 className="text-subtitle">{title}</h2>
       </Reveal>
-      <Reveal delay={0.08} className="max-w-[60ch] lg:col-span-7 lg:col-start-6">
+      <Reveal delay={1} className="max-w-[60ch] lg:col-span-7 lg:col-start-6">
         {children}
       </Reveal>
     </section>

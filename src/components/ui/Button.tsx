@@ -83,24 +83,3 @@ export function ButtonLink({
     </Link>
   );
 }
-
-/** Same box as ButtonLink, drawn as a blueprint: dashed outline, no fill. */
-const ghostVariants: Record<Variant, string> = {
-  primary: "px-5 sm:px-6 outline outline-1 -outline-offset-1 outline-dashed outline-ediv-accent/85",
-  secondary: "px-5 sm:px-6 border border-dashed border-ediv-accent/70",
-  inverse: "px-5 sm:px-6 outline outline-1 -outline-offset-1 outline-dashed outline-ediv-accent/85",
-  "outline-inverse": "px-5 sm:px-6 border border-dashed border-ediv-accent/70",
-  text: "px-2 underline decoration-dashed decoration-ediv-accent/60 decoration-1 underline-offset-[6px]",
-};
-
-type ButtonGhostProps = Pick<ButtonLinkProps, "children" | "variant" | "className" | "icon" | "trailingIcon">;
-
-export function ButtonGhost({ children, variant = "primary", className, icon, trailingIcon }: ButtonGhostProps) {
-  return (
-    <span className={cn(base, "text-ediv-text", ghostVariants[variant], className)}>
-      {icon ? <span className="flex size-[1.1rem] items-center justify-center">{icon}</span> : null}
-      <span>{children}</span>
-      {trailingIcon ? <span className="flex size-[1.1rem] items-center justify-center">{trailingIcon}</span> : null}
-    </span>
-  );
-}

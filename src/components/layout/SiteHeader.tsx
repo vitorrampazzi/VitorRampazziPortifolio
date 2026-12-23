@@ -9,9 +9,6 @@ import { sections, site } from "@/content/site";
 import { cn } from "@/lib/cn";
 import { MobileMenu } from "./MobileMenu";
 
-/** Event dispatched by sections that change their surface without scrolling. */
-export const SURFACE_EVENT = "vr:surface";
-
 export function SiteHeader() {
   const pathname = usePathname();
   const isHome = pathname === "/";
@@ -31,33 +28,32 @@ export function SiteHeader() {
 
   // Background and color follow what is under the header.
   useEffect(() => {
-    let frame = 0;
-
-    const measure = () => {
-      frame = 0;
-      setScrolled(window.scrollY > 8);
-      const probe = (headerRef.current?.offsetHeight ?? 72) / 2;
-      let blueprint = false;
-      document.querySelectorAll<HTMLElement>("[data-header-theme='blueprint']").forEach((element) => {
-        const rect = element.getBoundingClientRect();
-        if (rect.top <= probe && rect.bottom >= probe) blueprint = true;
-      });
-      setOnBlueprint(blueprint);
-    };
-
-    const schedule = () => {
-      if (!frame) frame = requestAnimationFrame(measure);
-    };
-
-    schedule();
-    window.addEventListener("scroll", schedule, { passive: true });
-    window.addEventListener("resize", schedule);
-    window.addEventListener(SURFACE_EVENT, schedule);
+    const update = () => setScrolled(window.scrollY > 8);
+    const frame = requestAnimationFrame(update);
+    window.addEventListener("scroll", update, { passive: true });
     return () => {
       cancelAnimationFrame(frame);
-      window.removeEventListener("scroll", schedule);
-      window.removeEventListener("resize", schedule);
-      window.removeEventListener(SURFACE_EVENT, schedule);
+      window.removeEventListener("scroll", update);
+    };
+  }, [pathname]);
+
+  useEffect(() => {
+    const under = new Set<Element>();
+    // The top 4% of the screen is about half the height of the header.
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) under.add(entry.target);
+          else under.delete(entry.target);
+        }
+        setOnBlueprint(under.size > 0);
+      },
+      { rootMargin: "0px 0px -96% 0px" },
+    );
+    for (const element of document.querySelectorAll("[data-header-theme='blueprint']")) observer.observe(element);
+    return () => {
+      observer.disconnect();
+      setOnBlueprint(false);
     };
   }, [pathname]);
 
@@ -212,7 +208,7 @@ function HomeLink({ isHome }: { isHome: boolean }) {
   const content = (
     <>
       <Monogram className="size-7 transition-transform duration-500 ease-out-expo group-hover:rotate-[-8deg]" />
-      <span className="text-[1.05rem] font-[620] font-expanded tracking-[-0.02em]">{site.name}</span>
+      <span className="text-[1.05rem] font-[620] font-expanded leading-[1.15] tracking-[-0.02em]">{site.name}</span>
     </>
   );
   const className = "group flex items-center gap-3 rounded-md";

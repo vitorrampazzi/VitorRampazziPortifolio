@@ -28,13 +28,18 @@ export const site: SiteConfig = {
   ],
   locale: "pt-BR",
 
-  // Foto pessoal: salve o arquivo em /public/images/ e troque `null` por:
-  // { src: "/images/vitor.jpg", alt: "Retrato de Vitor Rampazzi", width: 1200, height: 1500 }
-  photo: null,
+  // Foto pessoal: recorte sem fundo (WebP ou PNG transparente), do peito para cima,
+  // na proporção 880 × 1040. Use `null` para mostrar o monograma VR no lugar.
+  photo: {
+    src: "/images/vitor-rampazzi.webp",
+    alt: "Retrato de Vitor Rampazzi",
+    width: 880,
+    height: 1040,
+  },
 
   contact: {
-    // Preencha para exibir o e-mail na seção de contato (ex.: "nome@dominio.com").
-    email: "",
+    // E-mail exibido na seção de contato. Deixe "" para não exibir.
+    email: "vitor.rampazzi@gmail.com",
     linkedin: "https://www.linkedin.com/in/vitor-rampazzi",
     github: "https://github.com/vitorrampazzi",
   },

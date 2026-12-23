@@ -13,26 +13,29 @@ export function ProjectShowcase({ project }: { project: Project }) {
 
   return (
     <article aria-labelledby={titleId} className="grid gap-12 lg:grid-cols-12 lg:gap-8">
-      <Reveal className="lg:col-span-7" duration={1}>
-        <ProjectMedia
-          project={project}
-          browser={
-            <BrowserFrame
-              image={project.fullPage ?? project.cover}
-              address={displayHost(project.links.demo)}
-              sizes="(min-width: 90rem) 50rem, (min-width: 64rem) 55vw, 90vw"
-              scrollOnHover
-            />
-          }
-          phone={
-            project.mobile ? (
-              <PhoneFrame image={project.mobile} sizes="(min-width: 64rem) 14vw, 26vw" />
-            ) : undefined
-          }
-        />
-      </Reveal>
+      {/* A tela fica fixa ao lado do texto e avança enquanto a pessoa lê o case. */}
+      <div className="case-view lg:col-span-7">
+        <div className="lg:sticky lg:top-28">
+          <ProjectMedia
+            project={project}
+            browser={
+              <BrowserFrame
+                image={project.fullPage ?? project.cover}
+                address={displayHost(project.links.demo)}
+                sizes="(min-width: 90rem) 50rem, (min-width: 64rem) 55vw, 90vw"
+                scrollThrough
+              />
+            }
+            phone={
+              project.mobile ? (
+                <PhoneFrame image={project.mobile} sizes="(min-width: 64rem) 14vw, 26vw" />
+              ) : undefined
+            }
+          />
+        </div>
+      </div>
 
-      <div className="lg:col-span-5 lg:pl-6">
+      <div className="lg:col-span-5 lg:pb-16 lg:pl-6 lg:pt-6">
         <Reveal>
           <ul className="flex flex-wrap items-center gap-2 text-sm">
             <li className="rounded-full border border-ediv-border px-3 py-1">{project.type}</li>
@@ -50,15 +53,13 @@ export function ProjectShowcase({ project }: { project: Project }) {
           <p className="mt-5 text-lead text-ediv-muted">{project.summary}</p>
         </Reveal>
 
-        <Reveal delay={0.08}>
-          <dl className="mt-10 divide-y divide-ediv-line border-y border-ediv-line">
-            <CaseRow label="Contexto">{project.context}</CaseRow>
-            <CaseRow label="Problema">{project.problem}</CaseRow>
-            <CaseRow label="Minha participação">{project.role}</CaseRow>
-          </dl>
-        </Reveal>
+        <dl className="mt-10 divide-y divide-ediv-line border-y border-ediv-line lg:mt-16">
+          <CaseRow label="Contexto">{project.context}</CaseRow>
+          <CaseRow label="Problema">{project.problem}</CaseRow>
+          <CaseRow label="Minha participação">{project.role}</CaseRow>
+        </dl>
 
-        <Reveal delay={0.12}>
+        <Reveal>
           <ul aria-label="Tecnologias" className="mt-8 flex flex-wrap gap-2">
             {project.stack.map((item) => (
               <li key={item} className="rounded-full bg-ediv-canvas px-3 py-1 text-sm">
@@ -96,9 +97,11 @@ export function ProjectShowcase({ project }: { project: Project }) {
 
 function CaseRow({ label, children }: { label: string; children: string }) {
   return (
-    <div className="grid gap-1.5 py-5 sm:grid-cols-[9.5rem_1fr] sm:gap-4">
-      <dt className="text-[0.95rem] font-[620] font-wide">{label}</dt>
-      <dd className="text-[0.98rem] text-ediv-muted">{children}</dd>
+    <div className="py-5 lg:py-10">
+      <Reveal className="grid gap-1.5 sm:grid-cols-[9.5rem_1fr] sm:gap-4 lg:grid-cols-1 lg:gap-2">
+        <dt className="text-[0.95rem] font-[620] font-wide lg:text-[1.15rem]">{label}</dt>
+        <dd className="text-[0.98rem] text-ediv-muted lg:text-[1.05rem]">{children}</dd>
+      </Reveal>
     </div>
   );
 }
