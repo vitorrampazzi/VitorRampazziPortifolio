@@ -4,7 +4,8 @@ import type { Project } from "./types";
  * Projetos exibidos na home e em /projetos/<slug>.
  *
  * Para adicionar um projeto:
- * 1. Salve as imagens em /public/projects/<slug>/ (webp ou png).
+ * 1. Salve as imagens em /public/projects/<slug>/ (webp ou png). As versões `mobile`
+ *    aparecem para quem abre o portfólio no celular.
  * 2. Copie o objeto abaixo, troque os textos e as dimensões das imagens.
  * A página do case, o sitemap e a imagem de compartilhamento são gerados sozinhos.
  */
@@ -47,6 +48,13 @@ export const projects: Project[] = [
       alt: "Página inicial da Escola do Dividendo no celular.",
       width: 780,
       height: 1688,
+      caption: "Página inicial.",
+    },
+    mobilePage: {
+      src: "/projects/escola-do-dividendo/home-mobile-full.webp",
+      alt: "Página inicial da Escola do Dividendo no celular, do título às pesquisas de ações.",
+      width: 780,
+      height: 6740,
     },
     fullPage: {
       src: "/projects/escola-do-dividendo/home-full.webp",
@@ -61,6 +69,12 @@ export const projects: Project[] = [
         width: 2880,
         height: 1800,
         caption: "Ranking de ações: as empresas pesquisadas lado a lado.",
+        mobile: {
+          src: "/projects/escola-do-dividendo/ranking-mobile.webp",
+          alt: "Ranking de ações da Escola do Dividendo no celular.",
+          width: 780,
+          height: 1688,
+        },
       },
       {
         src: "/projects/escola-do-dividendo/aprender-desktop.webp",
@@ -68,6 +82,12 @@ export const projects: Project[] = [
         width: 2880,
         height: 1800,
         caption: "Aulas para estudar com visão de longo prazo.",
+        mobile: {
+          src: "/projects/escola-do-dividendo/aprender-mobile.webp",
+          alt: "Área de aulas da Escola do Dividendo no celular.",
+          width: 780,
+          height: 1688,
+        },
       },
       {
         src: "/projects/escola-do-dividendo/metodologia-desktop.webp",
@@ -75,6 +95,12 @@ export const projects: Project[] = [
         width: 2880,
         height: 1800,
         caption: "Metodologia explicada para quem quer entender os critérios.",
+        mobile: {
+          src: "/projects/escola-do-dividendo/metodologia-mobile.webp",
+          alt: "Página de metodologia da Escola do Dividendo no celular.",
+          width: 780,
+          height: 1688,
+        },
       },
     ],
   },

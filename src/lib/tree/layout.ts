@@ -11,6 +11,9 @@ export const LABEL_FONT = 22.5;
 const LABEL_HEIGHT = LABEL_FONT * 1.95;
 const labelWidth = (name: string) => (name.length * 0.57 + 1.5) * LABEL_FONT;
 
+/** Radius of the thin orbit around the ring, drawn by RingArt. */
+export const ORBIT = 494;
+
 /** Point where the limbs seem to come from; used to split the crown in sectors. */
 const PIVOT = { x: 500, y: 640 };
 
@@ -153,6 +156,12 @@ export function buildTree(layers: readonly TreeLayer[], seed = 11): TreeLayout {
   separateLabels(tufts);
   leaves.sort((a, b) => a.depth - b.depth);
   return { trunk: TRUNK, roots: ROOTS, limbs, twigs, tufts, leaves };
+}
+
+/** Point of the orbit level with the tuft, from where its name is called out. */
+export function calloutOf({ x, y }: Point): { side: "left" | "right"; edge: number } {
+  const half = Math.sqrt(ORBIT ** 2 - (y - STAGE / 2) ** 2);
+  return x < STAGE / 2 ? { side: "left", edge: STAGE / 2 - half } : { side: "right", edge: STAGE / 2 + half };
 }
 
 /** Even spread of points inside the crown, leaving room for the trunk. */

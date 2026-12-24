@@ -7,28 +7,55 @@ import { skillTree, tuftGroups } from "./skill-tree";
 /** Units drawn around the ring box, so wind and crown never hit the canvas edge. */
 export const OVERSCAN = 80;
 
-/** Where the reading area is, as shares of the viewport height. */
+const WIDE = "(min-width: 64rem)";
+/** Screens with the stage beside the text. Same condition as the `side` variant in globals.css. */
+const SIDE = `${WIDE}, (min-width: 35rem) and (max-height: 30rem)`;
+
+/**
+ * Where the reading area is, as shares of the viewport height: where a step
+ * starts to grow (`enter`), where its middle completes it (`settle`), the line
+ * that tells which step is being read, and where the end of "Sobre mim" is
+ * while the portrait turns into the seed. `snap` is how fast a name opens.
+ */
 const READING = {
-  // Tree beside the text.
-  wide: { enter: 0.78, settle: 0.44, line: 0.56 },
-  // Tree pinned above the text.
-  narrow: { enter: 0.95, settle: 0.72, line: 0.76 },
-};
+  wide: { enter: 0.78, settle: 0.44, line: 0.56, seed: [0.86, 0.38], snap: 6 },
+  // Phones and tablets: the text is read as it comes in, below or beside the stage.
+  narrow: { enter: 0.95, settle: 0.72, line: 0.76, seed: [0.92, 0.6], snap: 10 },
+} as const;
+
+/** On phones and tablets each skill opens when its own row crosses this line. */
+const ROW_LINE = 0.9;
+/** How far the pointer and a finger push the leaves, in stage units. */
+const REACH = { pointer: 150, finger: 260 };
 
 const MAX_LOOSE_LEAVES = 16;
+
+/** Tufts of each layer, in the order their skills are listed. */
+const tuftsByLayer = skillTree.limbs.map((limb) =>
+  skillTree.tufts
+    .map((tuft, index) => ({ index, layer: tuft.layer, skill: tuft.skill, birth: tuft.birth }))
+    .filter((tuft) => tuft.layer === limb.layer)
+    .sort((a, b) => a.skill - b.skill),
+);
 
 type Stage = {
   element: HTMLElement;
   canvas: HTMLCanvasElement;
   context: CanvasRenderingContext2D;
-  portrait: HTMLElement | null;
+  /** Docked mode only: the panel the text slides under and the frame that scales the ring. */
+  dock: HTMLElement | null;
+  panel: HTMLElement | null;
+  frame: HTMLElement | null;
+  /** Parts that lean with the pointer. */
+  orbit: (HTMLElement | SVGElement)[];
   photo: HTMLElement | null;
+  portrait: HTMLElement | null;
+  disc: HTMLElement | null;
+  cutout: HTMLElement | null;
   arcs: SVGPathElement[];
   soil: SVGElement | null;
   factNodes: Element[];
   labels: HTMLElement[];
-  /** The pinned stage carries the portrait; the narrow one only grows the tree. */
-  pinned: boolean;
   visible: boolean;
   /** Width of the ring box, in pixels. */
   size: number;
@@ -39,9 +66,24 @@ type Step = {
   top: number;
   height: number;
   fill: HTMLElement | null;
+  /** How the limb grows along the page, from the first point to the last. */
+  path: GrowthPoint[];
   /** Skills listed in the step and the growth at which each one appears. */
-  sprouts: { element: HTMLElement; at: number }[];
+  sprouts: Sprout[];
 };
+
+type Sprout = { leaf: SVGElement | null; text: HTMLElement | null; at: number };
+
+type GrowthPoint = { scroll: number; growth: number };
+
+function growthAt(path: GrowthPoint[], scroll: number): number {
+  const next = path.findIndex((point) => point.scroll > scroll);
+  if (next === 0) return 0;
+  if (next < 0) return path[path.length - 1].growth;
+  const from = path[next - 1];
+  const to = path[next];
+  return lerp(from.growth, to.growth, (scroll - from.scroll) / (to.scroll - from.scroll));
+}
 
 const written = new WeakMap<Element, Record<string, string>>();
 
@@ -64,14 +106,20 @@ function write(element: HTMLElement | SVGElement, property: string, value: strin
 export class GrowthEngine {
   private readonly leafPath = new Path2D();
   private readonly reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-  private readonly wide = window.matchMedia("(min-width: 64rem)");
+  private readonly wide = window.matchMedia(WIDE);
+  private readonly side = window.matchMedia(SIDE);
   private readonly finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
   private readonly cleanups: (() => void)[] = [];
 
-  private stages: Stage[] = [];
+  private stage: Stage | null = null;
   private steps: Step[] = [];
   private facts: number[] = [];
+  private aboutTop = 0;
   private aboutEnd = 0;
+  /** Docked ring: distance from the top of the screen, and its size in the first screen and in "Sobre mim". */
+  private dockTop = 0;
+  private heroScale = 1;
+  private compactScale = 1;
 
   private frame = 0;
   private lastTime = 0;
@@ -89,6 +137,9 @@ export class GrowthEngine {
   private seed = 0;
   private trunk = 0;
   private ring = 0;
+  private dock = 1;
+  /** Whether the canvas has anything on it. */
+  private drawn = false;
   private readonly limbs = new Float32Array(skillTree.limbs.length);
   private readonly emphasis = new Float32Array(skillTree.tufts.length).fill(1);
   private readonly target = {
@@ -97,6 +148,7 @@ export class GrowthEngine {
     /** Part of the ring filled before the tree, and the part the limbs fill. */
     ring: 0,
     ringGrowth: 0,
+    dock: 1,
     limbs: new Float32Array(skillTree.limbs.length),
     emphasis: new Float32Array(skillTree.tufts.length).fill(1),
   };
@@ -112,7 +164,7 @@ export class GrowthEngine {
   private windSpeed = 0;
   private gust = 0;
 
-  private readonly pointer = { x: 0, y: 0, force: 0, targetForce: 0, tiltX: 0, tiltY: 0, targetTiltX: 0, targetTiltY: 0 };
+  private readonly pointer = { x: 0, y: 0, reach: REACH.pointer, force: 0, targetForce: 0, tiltX: 0, tiltY: 0, targetTiltX: 0, targetTiltY: 0 };
   private readonly loose: LooseLeaf[] = [];
   private looseClock = 0;
 
@@ -121,50 +173,55 @@ export class GrowthEngine {
   }
 
   start() {
-    this.stages = Array.from(this.root.querySelectorAll<HTMLElement>("[data-stage]")).flatMap((element) => {
-      const canvas = element.querySelector("canvas");
-      const context = canvas?.getContext("2d");
-      if (!canvas || !context) return [];
-      return {
-        element,
-        canvas,
-        context,
-        portrait: element.querySelector<HTMLElement>("[data-portrait]"),
-        photo: element.querySelector<HTMLElement>("[data-portrait-photo]"),
-        arcs: Array.from(element.querySelectorAll<SVGPathElement>("[data-ring-arc]")),
-        soil: element.querySelector<SVGElement>("[data-soil]"),
-        factNodes: Array.from(element.querySelectorAll("[data-fact-node]")),
-        labels: Array.from(element.querySelectorAll<HTMLElement>("[data-tree-label]")),
-        pinned: element.dataset.stage === "pinned",
-        visible: false,
-        size: 0,
-        density: 1,
-      };
-    });
+    const element = this.root.querySelector<HTMLElement>("[data-stage]");
+    const canvas = element?.querySelector("canvas");
+    const context = canvas?.getContext("2d");
+    if (!element || !canvas || !context) return;
+    const stage: Stage = {
+      element,
+      canvas,
+      context,
+      dock: this.root.querySelector<HTMLElement>("[data-dock]"),
+      panel: this.root.querySelector<HTMLElement>("[data-dock-panel]"),
+      frame: this.root.querySelector<HTMLElement>("[data-dock-frame]"),
+      orbit: Array.from(element.querySelectorAll<SVGElement>(".ring-orbit, .ring-signal")),
+      photo: element.querySelector<HTMLElement>(".portrait-photo"),
+      portrait: element.querySelector<HTMLElement>("[data-portrait]"),
+      disc: element.querySelector<HTMLElement>("[data-portrait-disc]"),
+      cutout: element.querySelector<HTMLElement>("[data-portrait-photo]"),
+      arcs: Array.from(element.querySelectorAll<SVGPathElement>("[data-ring-arc]")),
+      soil: element.querySelector<SVGElement>("[data-soil]"),
+      factNodes: Array.from(element.querySelectorAll("[data-fact-node]")),
+      labels: Array.from(element.querySelectorAll<HTMLElement>("[data-tree-label]")),
+      visible: false,
+      size: 0,
+      density: 1,
+    };
+    this.stage = stage;
 
     const visibility = new IntersectionObserver((entries) => {
-      for (const entry of entries) {
-        const stage = this.stages.find((item) => item.element === entry.target);
-        if (stage) stage.visible = entry.isIntersecting;
-      }
+      stage.visible = entries[entries.length - 1].isIntersecting;
       this.wake();
     });
     const sizes = new ResizeObserver(() => {
       this.measure();
       this.wake();
     });
+    visibility.observe(element);
     sizes.observe(this.root);
-    for (const stage of this.stages) {
-      visibility.observe(stage.element);
-      sizes.observe(stage.canvas);
-    }
+    sizes.observe(canvas);
     this.cleanups.push(() => visibility.disconnect(), () => sizes.disconnect());
 
     this.listen(window, "scroll", this.onScroll, { passive: true });
     this.listen(window, "resize", this.onResize);
     this.listen(window, "pointermove", this.onPointerMove, { passive: true });
-    this.listen(document.documentElement, "pointerleave", this.onPointerLeave);
-    for (const query of [this.reduced, this.wide]) this.listen(query, "change", this.onResize);
+    this.listen(document.documentElement, "pointerleave", this.release);
+    // Touches keep coming while the page scrolls under the finger; pointer events do not.
+    this.listen(window, "touchstart", this.onTouch, { passive: true });
+    this.listen(window, "touchmove", this.onTouch, { passive: true });
+    this.listen(window, "touchend", this.release, { passive: true });
+    this.listen(window, "touchcancel", this.release, { passive: true });
+    for (const query of [this.reduced, this.wide, this.side]) this.listen(query, "change", this.onResize);
 
     this.measure();
     this.wake();
@@ -204,20 +261,31 @@ export class GrowthEngine {
   };
 
   private readonly onPointerMove = (event: PointerEvent) => {
-    if (!this.finePointer.matches || this.reduced.matches) return;
-    const stage = this.currentStage();
-    if (!stage?.visible) return;
-    const box = stage.element.getBoundingClientRect();
-    this.pointer.x = ((event.clientX - box.left) / box.width) * STAGE;
-    this.pointer.y = ((event.clientY - box.top) / box.height) * STAGE;
-    const near = Math.hypot(this.pointer.x - STAGE / 2, this.pointer.y - STAGE / 2) < STAGE * 0.62;
-    this.pointer.targetForce = near ? 1 : 0;
+    if (!this.finePointer.matches) return;
+    this.push(event.clientX, event.clientY, REACH.pointer);
     this.pointer.targetTiltX = clamp((event.clientX / window.innerWidth) * 2 - 1, -1, 1);
     this.pointer.targetTiltY = clamp((event.clientY / window.innerHeight) * 2 - 1, -1, 1);
-    this.wake();
   };
 
-  private readonly onPointerLeave = () => {
+  private readonly onTouch = (event: TouchEvent) => {
+    const touch = event.touches[0];
+    if (touch) this.push(touch.clientX, touch.clientY, REACH.finger);
+  };
+
+  /** The pointer, or a finger, pushes the leaves around it. */
+  private push(x: number, y: number, reach: number) {
+    const { stage, pointer } = this;
+    if (!stage?.visible || this.reduced.matches) return;
+    const box = stage.element.getBoundingClientRect();
+    pointer.x = ((x - box.left) / box.width) * STAGE;
+    pointer.y = ((y - box.top) / box.height) * STAGE;
+    pointer.reach = reach;
+    const near = Math.hypot(pointer.x - STAGE / 2, pointer.y - STAGE / 2) < STAGE * 0.62;
+    pointer.targetForce = near ? 1 : 0;
+    this.wake();
+  }
+
+  private readonly release = () => {
     this.pointer.targetForce = 0;
     this.pointer.targetTiltX = 0;
     this.pointer.targetTiltY = 0;
@@ -230,41 +298,74 @@ export class GrowthEngine {
     this.frame = requestAnimationFrame(this.tick);
   };
 
-  private currentStage(): Stage | undefined {
-    return this.stages.find((stage) => stage.pinned === this.wide.matches);
-  }
-
   /** Reads the page once per layout change, never while scrolling. */
   private measure() {
+    const { stage } = this;
+    if (!stage) return;
     const offset = window.scrollY;
     this.scroll = offset;
     this.height = window.innerHeight;
     const top = (element: Element) => element.getBoundingClientRect().top + offset;
 
-    const about = this.root.querySelector("[data-growth='about']");
-    this.aboutEnd = about ? about.getBoundingClientRect().bottom + offset : 0;
+    const about = this.root.querySelector("[data-growth='about']")?.getBoundingClientRect();
+    this.aboutTop = about ? about.top + offset : 0;
+    this.aboutEnd = about ? about.bottom + offset : 0;
     this.facts = Array.from(this.root.querySelectorAll("[data-growth='fact']"), top);
-    this.steps = Array.from(this.root.querySelectorAll<HTMLElement>("[data-growth='step']"), (element) => ({
-      top: top(element),
-      height: element.offsetHeight,
-      fill: element.querySelector<HTMLElement>("[data-step-fill]"),
-      sprouts: Array.from(element.querySelectorAll<HTMLElement>("[data-sprout]"), (sprout) => ({
-        element: sprout,
-        at: Number(sprout.dataset.sprout),
-      })),
-    }));
+    this.steps = Array.from(this.root.querySelectorAll<HTMLElement>("[data-growth='step']"), (element, layer) =>
+      this.measureStep(element, layer, top),
+    );
 
-    const ratio = Math.min(window.devicePixelRatio || 1, 2);
-    for (const stage of this.stages) {
-      const size = Math.round(stage.canvas.clientWidth * ratio);
-      if (size > 0 && stage.canvas.width !== size) {
-        stage.canvas.width = size;
-        stage.canvas.height = size;
-      }
-      stage.size = stage.element.clientWidth;
-      // Small stages keep the same silhouette with fewer, still visible leaves.
-      stage.density = clamp(stage.canvas.clientWidth / 430, 0.55, 1);
+    if (stage.dock) {
+      const style = getComputedStyle(stage.dock);
+      this.dockTop = parseFloat(style.paddingTop) || 0;
+      this.heroScale = Number(style.getPropertyValue("--stage-hero")) || 1;
+      this.compactScale = Number(style.getPropertyValue("--stage-compact")) || 1;
     }
+    const ratio = Math.min(window.devicePixelRatio || 1, 2);
+    const size = Math.round(stage.canvas.clientWidth * ratio);
+    if (size > 0 && stage.canvas.width !== size) {
+      stage.canvas.width = size;
+      stage.canvas.height = size;
+    }
+    stage.size = stage.element.clientWidth;
+    // Small stages keep the same silhouette with fewer, still visible leaves.
+    stage.density = clamp(stage.canvas.clientWidth / 430, 0.55, 1);
+  }
+
+  private measureStep(element: HTMLElement, layer: number, top: (element: Element) => number): Step {
+    const { height } = this;
+    const { enter, settle } = this.reading;
+    const stepTop = top(element);
+    const rows = Array.from(element.querySelectorAll<HTMLElement>("[data-sprout]"));
+    const sprout = (row: HTMLElement, at: number): Sprout => ({
+      leaf: row.querySelector<SVGElement>("[data-sprout-leaf]"),
+      text: row.querySelector<HTMLElement>("[data-sprout-text]"),
+      at,
+    });
+    const tufts = tuftsByLayer[layer] ?? [];
+    const path: GrowthPoint[] = [{ scroll: stepTop - height * enter, growth: 0 }];
+    let sprouts: Step["sprouts"];
+
+    if (this.wide.matches || rows.length === 0) {
+      // With room to see the whole step, the limb grows with it.
+      sprouts = rows.map((row) => sprout(row, Number(row.dataset.sprout)));
+      path.push({ scroll: stepTop + element.offsetHeight / 2 - height * settle, growth: 1 });
+    } else {
+      // A long list never fits a small screen: each row opens its own tuft.
+      sprouts = [];
+      for (const [index, row] of rows.entries()) {
+        const last = path[path.length - 1];
+        const at = Math.max(last.growth + 0.03, tufts[index]?.birth ?? 0);
+        sprouts.push(sprout(row, at));
+        path.push({ scroll: Math.max(last.scroll + 12, top(row) - height * ROW_LINE), growth: at });
+      }
+      path.push({ scroll: path[path.length - 1].scroll + height * 0.12, growth: 1 });
+    }
+    return { top: stepTop, height: element.offsetHeight, fill: element.querySelector<HTMLElement>("[data-step-fill]"), path, sprouts };
+  }
+
+  private get reading() {
+    return this.wide.matches ? READING.wide : READING.narrow;
   }
 
   private readonly tick = (now: number) => {
@@ -272,7 +373,7 @@ export class GrowthEngine {
     const elapsed = clamp((now - this.lastTime) / 1000, 0.001, 0.05);
     this.lastTime = now;
 
-    const stage = this.currentStage();
+    const { stage } = this;
     if (!stage?.visible) return;
 
     this.aim(stage);
@@ -289,40 +390,43 @@ export class GrowthEngine {
 
   /** Where everything should be at the current scroll position. */
   private aim(stage: Stage) {
-    const { target, height, scroll } = this;
-    const reading = stage.pinned ? READING.wide : READING.narrow;
+    const { target, height, scroll, reading } = this;
     const layers = this.limbs.length;
 
-    const seedStart = this.aboutEnd - height * 0.86;
-    const seedEnd = this.aboutEnd - height * 0.38;
-    target.seed = stage.pinned ? progressBetween(scroll, seedStart, seedEnd) : 1;
+    const seedStart = this.aboutEnd - height * reading.seed[0];
+    const seedEnd = this.aboutEnd - height * reading.seed[1];
+    target.seed = progressBetween(scroll, seedStart, seedEnd);
 
-    const first = this.steps[0];
-    const sprout = first ? first.top - height * reading.enter : seedEnd;
-    const trunkStart = stage.pinned ? seedEnd - height * 0.02 : sprout - height * 0.3;
+    const sprout = this.steps[0]?.path[0].scroll ?? seedEnd;
+    const trunkStart = seedEnd - height * 0.02;
     target.trunk = progressBetween(scroll, trunkStart, Math.max(sprout, trunkStart + height * 0.16));
 
     this.active = -1;
     this.steps.forEach((step, index) => {
-      const start = step.top - height * reading.enter;
-      const growth = progressBetween(scroll, start, step.top + step.height / 2 - height * reading.settle);
       if (scroll + height * reading.line >= step.top) this.active = index;
-      if (index < layers) target.limbs[index] = growth;
+      if (index < layers) target.limbs[index] = growthAt(step.path, scroll);
     });
 
     // The ring closes exactly when the tree is complete.
     const reached = progressBetween(scroll, 0, Math.max(1, seedStart));
-    target.ring = stage.pinned ? 0.05 + reached * 0.2 + target.seed * 0.05 : 0.05;
-    target.ringGrowth = stage.pinned ? 0.7 : 0.95;
+    target.ring = 0.05 + reached * 0.2 + target.seed * 0.05;
+    target.ringGrowth = 0.7;
+
+    // The docked ring gets smaller as "Sobre mim" reaches it and opens again for the tree.
+    const meeting = this.aboutTop - this.dockTop - stage.size * this.compactScale;
+    const shrink = progressBetween(scroll, 0, Math.max(1, meeting));
 
     // Less motion: the portrait gives place to the finished tree, with no steps in between.
-    if (this.reduced.matches) {
+    const less = this.reduced.matches;
+    if (less) {
       target.seed = target.seed >= 0.5 ? 1 : 0;
       target.trunk = target.seed;
       target.limbs.fill(1);
       target.ring = 1;
       target.ringGrowth = 0;
     }
+    const compact = less ? Math.round(shrink) : smoothstep(shrink);
+    target.dock = lerp(lerp(this.heroScale, this.compactScale, compact), 1, smoothstep(target.seed));
 
     skillTree.tufts.forEach((tuft, index) => {
       let value = 1;
@@ -359,6 +463,7 @@ export class GrowthEngine {
     // sprouts before the seed lands, and limbs wait for the trunk. A page opened
     // halfway through lands on the right picture in a single step.
     this.seed = chase(this.seed, target.seed, quick);
+    this.dock = chase(this.dock, target.dock, quick);
     this.trunk = chase(this.trunk, this.seed < 0.94 ? 0 : target.trunk, slow);
     const ready = this.reduced.matches ? 1 : smoothstep((this.trunk - 0.45) / 0.4);
     let grown = 0;
@@ -423,6 +528,7 @@ export class GrowthEngine {
   }
 
   private paint(stage: Stage, time: number) {
+    this.paintDock(stage);
     this.paintPortrait(stage);
     this.paintRing(stage);
     this.paintSteps();
@@ -430,9 +536,14 @@ export class GrowthEngine {
 
     const { context, canvas } = stage;
     const scale = canvas.width / (STAGE + OVERSCAN * 2);
-    context.setTransform(1, 0, 0, 1, 0, 0);
-    context.clearRect(0, 0, canvas.width, canvas.height);
-    if (this.trunk <= 0.001 && this.seed < 0.98) return;
+    const planted = this.trunk > 0.001 || this.seed >= 0.98;
+    write(canvas, "visibility", planted ? "visible" : "hidden");
+    if (planted || this.drawn) {
+      context.setTransform(1, 0, 0, 1, 0, 0);
+      context.clearRect(0, 0, canvas.width, canvas.height);
+    }
+    this.drawn = planted;
+    if (!planted) return;
     context.setTransform(scale, 0, 0, scale, OVERSCAN * scale, OVERSCAN * scale);
 
     const still = this.reduced.matches;
@@ -459,23 +570,32 @@ export class GrowthEngine {
     context.globalAlpha = 1;
   }
 
+  /** Beside the text there is no panel, and the ring keeps its size. */
+  private paintDock({ panel, frame, size }: Stage) {
+    const docked = !this.side.matches;
+    if (frame) write(frame, "transform", docked ? `scale(${this.dock.toFixed(4)})` : "none");
+    if (panel) write(panel, "transform", docked ? `translate3d(0, ${((this.dock - 1) * size).toFixed(2)}px, 0)` : "none");
+    this.root.toggleAttribute("data-scrolled", this.scroll > 4);
+  }
+
   /** The portrait shrinks into the seed that is planted on the ground line. */
-  private paintPortrait({ element, portrait, photo, size }: Stage) {
+  private paintPortrait({ orbit, photo, portrait, disc, cutout, size }: Stage) {
+    const { tiltX, tiltY } = this.pointer;
+    for (const part of orbit) write(part, "translate", `${(tiltX * 0.7).toFixed(2)}% ${(tiltY * 0.7).toFixed(2)}%`);
+    if (photo) write(photo, "translate", `${(tiltX * -0.8).toFixed(2)}% ${(Math.max(0, tiltY) * 0.8).toFixed(2)}%`);
     if (!portrait) return;
-    write(element, "--tilt-x", this.pointer.tiltX.toFixed(3));
-    write(element, "--tilt-y", this.pointer.tiltY.toFixed(3));
     const shrink = smoothstep(this.seed);
     const drop = shrink * shrink * (GROUND - 14 - STAGE / 2);
     write(portrait, "transform", `translate3d(0, ${((drop / STAGE) * size).toFixed(2)}px, 0) scale(${lerp(1, 0.034, shrink).toFixed(4)})`);
-    write(portrait, "--seed", smoothstep((this.seed - 0.42) / 0.4).toFixed(3));
     write(portrait, "visibility", this.trunk > 0.3 ? "hidden" : "visible");
-    if (photo) write(photo, "opacity", (1 - smoothstep((this.seed - 0.5) / 0.32)).toFixed(3));
+    if (disc) write(disc, "--seed", smoothstep((this.seed - 0.42) / 0.4).toFixed(3));
+    if (cutout) write(cutout, "opacity", (1 - smoothstep((this.seed - 0.5) / 0.32)).toFixed(3));
   }
 
-  private paintRing({ arcs, soil, factNodes, pinned }: Stage) {
-    for (const arc of arcs) write(arc, "stroke-dashoffset", (1 - this.ring).toFixed(4));
+  private paintRing({ arcs, soil, factNodes }: Stage) {
+    for (const arc of arcs) write(arc, "stroke-dashoffset", (1 - this.ring).toFixed(3));
     if (soil) {
-      const planted = pinned ? smoothstep((this.seed - 0.35) / 0.6) : 1;
+      const planted = smoothstep((this.seed - 0.35) / 0.6);
       write(soil, "opacity", planted.toFixed(3));
       write(soil, "transform", `scaleX(${lerp(0.4, 1, planted).toFixed(3)})`);
     }
@@ -486,22 +606,50 @@ export class GrowthEngine {
     });
   }
 
-  /** The text of each step follows its limb. */
+  /** The text of each step follows its limb. On small screens, the line follows the row being opened. */
   private paintSteps() {
-    this.steps.forEach(({ fill, sprouts }, index) => {
+    const { snap } = this.reading;
+    const byRow = !this.wide.matches && !this.reduced.matches;
+    const tip = this.scroll + this.height * ROW_LINE;
+    this.steps.forEach(({ top, height, fill, sprouts }, index) => {
       const growth = this.limbs[index] ?? 1;
-      if (fill) write(fill, "transform", `scaleY(${growth.toFixed(4)})`);
-      for (const { element, at } of sprouts) write(element, "--on", clamp((growth - at) * 6).toFixed(3));
+      const filled = byRow ? clamp((tip - top) / height) : growth;
+      if (fill) write(fill, "transform", `scaleY(${filled.toFixed(4)})`);
+      for (const sprout of sprouts) this.paintSprout(sprout, clamp((growth - sprout.at) * snap));
     });
   }
 
+  /** The leaf turns open on the stem and the text comes out of it. */
+  private paintSprout({ leaf, text }: Sprout, open: number) {
+    const closed = 1 - open;
+    if (leaf) {
+      write(leaf, "scale", closed ? open.toFixed(2) : "none");
+      write(leaf, "rotate", closed ? `${Math.round(closed * -70)}deg` : "none");
+    }
+    if (text) {
+      write(text, "opacity", open.toFixed(2));
+      write(text, "translate", closed ? `${(closed * (this.wide.matches ? -1 : 0.75)).toFixed(2)}rem` : "none");
+    }
+  }
+
+  /** All the names of the layer being read, or only the last one opened when the stage is small. */
   private paintLabels({ labels }: Stage) {
     const complete = this.active >= this.limbs.length;
+    const wide = this.wide.matches;
+    const latest = wide ? -1 : this.latestTuft();
     labels.forEach((label, index) => {
       const tuft = skillTree.tufts[index];
-      const open = this.limbs[tuft.layer] > tuft.birth + 0.08;
-      const shown = this.highlight === tuft.name || (complete ? this.matchesFilter(index) : tuft.layer === this.active);
-      label.toggleAttribute("data-on", open && shown);
+      let shown: boolean;
+      if (this.highlight === tuft.name) shown = true;
+      else if (!wide) shown = !this.highlight && index === latest;
+      else shown = complete ? this.matchesFilter(index) : tuft.layer === this.active;
+      label.toggleAttribute("data-on", shown && this.limbs[tuft.layer] > tuft.birth + (index === latest ? 0 : 0.08));
     });
+  }
+
+  /** Last skill opened in the layer being read, or -1. */
+  private latestTuft(): number {
+    const opened = this.steps[this.active]?.sprouts.filter(({ at }) => this.limbs[this.active] > at + 0.02).length ?? 0;
+    return opened > 0 ? tuftsByLayer[this.active][opened - 1].index : -1;
   }
 }

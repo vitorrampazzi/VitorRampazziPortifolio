@@ -75,8 +75,12 @@ describe("projects", () => {
     for (const project of projects) {
       expectImage(project.cover);
       if (project.mobile) expectImage(project.mobile);
+      if (project.mobilePage) expectImage(project.mobilePage);
       if (project.fullPage) expectImage(project.fullPage);
-      project.gallery.forEach(expectImage);
+      for (const image of project.gallery) {
+        expectImage(image);
+        if (image.mobile) expectImage(image.mobile);
+      }
     }
   });
 

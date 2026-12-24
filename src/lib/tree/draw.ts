@@ -18,8 +18,8 @@ export type TreeFrame = {
   gust: number;
   /** Limb that carries the sap, or -1. */
   active: number;
-  /** Pointer in stage units; `force` 0 disables it. */
-  pointer: { x: number; y: number; force: number };
+  /** Pointer in stage units: how far it pushes the leaves, and how much; `force` 0 disables it. */
+  pointer: { x: number; y: number; reach: number; force: number };
   /** Share of the leaves to draw, for small stages. */
   density: number;
   /** Draws the midrib of the front leaves. */
@@ -154,7 +154,7 @@ function drawLeaves(
       const dx = point.x - frame.pointer.x;
       const dy = point.y - frame.pointer.y;
       const reach = Math.hypot(dx, dy) || 1;
-      const push = clamp(1 - reach / 150) * frame.pointer.force;
+      const push = clamp(1 - reach / frame.pointer.reach) * frame.pointer.force;
       if (push > 0) {
         point.x += (dx / reach) * push * 46;
         point.y += (dy / reach) * push * 46;

@@ -5,7 +5,7 @@ import { cn } from "@/lib/cn";
 type Variant = "primary" | "secondary" | "inverse" | "outline-inverse" | "text";
 
 const base =
-  "group/button relative inline-flex h-12 shrink-0 items-center justify-center gap-2.5 rounded-full text-[0.95rem] font-[580] font-wide tracking-[-0.005em] transition-[background-color,color,border-color,transform] duration-300 ease-out active:scale-[0.98]";
+  "group/button relative inline-flex min-h-12 shrink-0 items-center justify-center gap-2.5 rounded-full py-1.5 text-center text-[0.95rem] font-[580] font-wide leading-tight tracking-[-0.005em] transition-[background-color,color,border-color,transform] duration-300 ease-out active:scale-[0.98]";
 
 const variants: Record<Variant, string> = {
   primary: "px-5 sm:px-6 bg-ediv-primary text-ediv-on-accent hover:bg-ediv-primary-hover",
@@ -45,10 +45,17 @@ export function ButtonLink({
   const classes = cn(base, variants[variant], className);
   const content = (
     <>
-      {icon ? <span className="flex size-[1.1rem] items-center justify-center">{icon}</span> : null}
+      {icon ? (
+        <span data-icon="" className="flex size-[1.1rem] shrink-0 items-center justify-center">
+          {icon}
+        </span>
+      ) : null}
       <span>{children}</span>
       {trailingIcon ? (
-        <span className="flex size-[1.1rem] items-center justify-center transition-transform duration-300 ease-out group-hover/button:translate-x-0.5 group-hover/button:-translate-y-0.5">
+        <span
+          data-trailing=""
+          className="flex size-[1.1rem] shrink-0 items-center justify-center transition-transform duration-300 ease-out group-hover/button:translate-x-0.5 group-hover/button:-translate-y-0.5"
+        >
           {trailingIcon}
         </span>
       ) : null}

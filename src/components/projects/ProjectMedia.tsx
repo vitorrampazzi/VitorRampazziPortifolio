@@ -11,6 +11,7 @@ type ProjectMediaProps = {
   project: Project;
   browser: ReactNode;
   phone?: ReactNode;
+  className?: string;
 };
 
 /**
@@ -18,7 +19,7 @@ type ProjectMediaProps = {
  * screen, then its page scrolls with the reader (`.case-*` in globals.css). It
  * links to the case page and morphs into its hero.
  */
-export function ProjectMedia({ project, browser, phone }: ProjectMediaProps) {
+export function ProjectMedia({ project, browser, phone, className }: ProjectMediaProps) {
   const finePointer = useMediaQuery(FINE_POINTER);
   const [hovering, setHovering] = useState(false);
 
@@ -29,7 +30,7 @@ export function ProjectMedia({ project, browser, phone }: ProjectMediaProps) {
 
   return (
     <div
-      className={cn("relative", phone ? "pb-[14%] pr-[10%]" : null)}
+      className={cn("relative", phone ? "pb-[14%] pr-[10%]" : null, className)}
       onPointerMove={(event) => {
         if (!finePointer) return;
         const rect = event.currentTarget.getBoundingClientRect();

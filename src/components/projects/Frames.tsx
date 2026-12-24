@@ -1,5 +1,5 @@
 import Image from "next/image";
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import type { ImageAsset } from "@/content/types";
 import { cn } from "@/lib/cn";
 
@@ -11,13 +11,12 @@ type BrowserFrameProps = {
   /** Address shown in the bar, e.g. "escoladodividendo.com.br". */
   address?: string;
   sizes: string;
-  preload?: boolean;
   /** Scrolls a tall capture along with the page (see `.capture` in globals.css). */
   scrollThrough?: boolean;
   className?: string;
 };
 
-export function BrowserFrame({ image, address, sizes, preload, scrollThrough, className }: BrowserFrameProps) {
+export function BrowserFrame({ image, address, sizes, scrollThrough, className }: BrowserFrameProps) {
   const visible = (VIEWPORT_RATIO * image.width) / image.height;
   const shift = scrollThrough && visible < 1 ? (1 - visible) * 100 : 0;
 
@@ -47,7 +46,6 @@ export function BrowserFrame({ image, address, sizes, preload, scrollThrough, cl
             height={image.height}
             sizes={sizes}
             quality={85}
-            preload={preload}
             className="block h-auto w-full"
           />
         </div>
@@ -56,19 +54,37 @@ export function BrowserFrame({ image, address, sizes, preload, scrollThrough, cl
   );
 }
 
-type PhoneFrameProps = {
-  image: ImageAsset;
-  sizes: string;
-  className?: string;
-};
+/** Height of the page area of PhoneFrame for each unit of width (see `.phone-*` in globals.css). */
+export const PHONE_PAGE_RATIO = 2.055;
 
-export function PhoneFrame({ image, sizes, className }: PhoneFrameProps) {
+/** Phone drawn in proportion to its width. The children fill the page area, below the status bar. */
+export function PhoneFrame({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <div className={cn("rounded-[1.6rem] bg-ediv-text p-[5px] shadow-[0_40px_60px_-36px_color-mix(in_srgb,var(--ediv-text)_70%,transparent)]", className)}>
-      <div className="relative aspect-[390/844] overflow-hidden rounded-[1.3rem] bg-ediv-surface">
-        <Image src={image.src} alt={image.alt} fill sizes={sizes} quality={85} className="object-cover object-top" />
+    <div className={cn("phone", className)}>
+      <div className="phone-body">
+        <div className="phone-screen">
+          <span aria-hidden="true" className="phone-status">
+            <span className="phone-island" />
+          </span>
+          <div className="relative min-h-0 flex-1 overflow-hidden">{children}</div>
+        </div>
       </div>
     </div>
+  );
+}
+
+/** Screenshot at the width of the phone, from its top. */
+export function PhonePage({ image, sizes }: { image: ImageAsset; sizes: string }) {
+  return (
+    <Image
+      src={image.src}
+      alt={image.alt}
+      width={image.width}
+      height={image.height}
+      sizes={sizes}
+      quality={85}
+      className="block h-auto w-full"
+    />
   );
 }
 

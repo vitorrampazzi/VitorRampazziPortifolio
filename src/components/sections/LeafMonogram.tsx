@@ -148,7 +148,7 @@ export function LeafMonogram({ className }: { className?: string }) {
         drawLeaf(context, view, leafPath, leaf, flight.depth, clamp(t * 5), flight.depth === 2 && size > 420);
       }
       context.globalAlpha = 1;
-      for (const arcPath of arcs) arcPath.style.strokeDashoffset = (1 - smoothstep(progress)).toFixed(4);
+      for (const arcPath of arcs) arcPath.style.strokeDashoffset = (1 - smoothstep(progress)).toFixed(3);
     };
 
     const tick = (now: number) => {

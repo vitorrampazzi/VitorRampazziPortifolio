@@ -9,11 +9,11 @@ import { TimelineRail } from "./TimelineRail";
 export function Journey() {
   return (
     <section id="trajetoria" aria-labelledby="trajetoria-title" className="relative z-10 overflow-x-clip border-t border-ediv-line bg-ediv-canvas">
-      <div className="container-site py-24 lg:py-36">
+      <div className="container-site py-16 sm:py-24 lg:py-36">
         <SectionHeading id="trajetoria-title" title="Trajetória">
           Formação, experiência profissional e projetos.
         </SectionHeading>
-        <TimelineRail className="mt-16 lg:mt-24">
+        <TimelineRail className="mt-11 sm:mt-16 lg:mt-24">
           {journey.map((item) => (
             <TimelineEntry key={item.id} item={item} />
           ))}
@@ -27,7 +27,7 @@ function TimelineEntry({ item }: { item: JourneyItem }) {
   const when = [item.period, item.status].filter(Boolean).join(", ");
 
   return (
-    <li className="grid grid-cols-[1.25rem_minmax(0,1fr)] gap-x-5 pb-16 last:pb-0 lg:grid-cols-[14rem_1.25rem_minmax(0,1fr)] lg:gap-x-10 lg:pb-20">
+    <li className="grid grid-cols-[1.25rem_minmax(0,1fr)] gap-x-5 pb-12 last:pb-0 sm:pb-16 lg:grid-cols-[14rem_1.25rem_minmax(0,1fr)] lg:gap-x-10 lg:pb-20">
       <Reveal className="hidden pt-0.5 text-right lg:block">
         <p className="font-[620] font-wide">{item.track}</p>
         {when ? <p className="mt-1 text-[0.95rem] text-ediv-muted">{when}</p> : null}
@@ -61,7 +61,7 @@ function TimelineEntry({ item }: { item: JourneyItem }) {
           <Link
             href={item.link.href}
             transitionTypes={["nav-forward"]}
-            className="mt-6 inline-flex font-[580] font-wide underline decoration-ediv-border underline-offset-[6px] transition-colors hover:decoration-ediv-accent"
+            className="mt-3 inline-flex py-3 font-[580] font-wide underline decoration-ediv-border underline-offset-[6px] transition-colors hover:decoration-ediv-accent"
           >
             {item.link.label}
           </Link>

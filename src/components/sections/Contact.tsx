@@ -61,45 +61,48 @@ export function Contact() {
       className="bg-blueprint relative z-10 overflow-clip text-ediv-text"
     >
       {/* Sem `relative` aqui: o canvas das folhas ocupa a seção inteira. */}
-      <div className="container-site grid gap-12 py-24 lg:min-h-svh lg:grid-cols-12 lg:items-center lg:gap-8 lg:py-32">
-        <div className="lg:order-2 lg:col-span-6 lg:col-start-7">
-          <LeafMonogram className="stage mx-auto w-[min(72vw,24rem)] lg:w-[min(100%,36rem,100svh-10rem)]" />
+      <div className="container-site grid grid-cols-1 gap-9 py-14 sm:gap-12 sm:py-24 side:grid-cols-12 side:items-center side:gap-x-8 side:py-14 lg:min-h-svh lg:py-32">
+        <div className="side:order-2 side:col-span-6 side:col-start-7 sideways:self-start">
+          <LeafMonogram className="stage mx-auto w-[min(76vw,24rem)] side:w-[min(100%,100svh-6rem)] lg:w-[min(100%,36rem,100svh-10rem)]" />
         </div>
 
-        <div className="relative z-[1] lg:order-1 lg:col-span-6">
+        <div className="relative z-[1] side:order-1 side:col-span-6">
           <Reveal variant="wipe">
             <h2 id="contato-title" className="text-display max-w-[12ch]">
               Vamos construir algo juntos?
             </h2>
           </Reveal>
           <Reveal delay={1}>
-            <p className="mt-7 max-w-[40ch] text-lead text-ediv-muted">
+            <p className="mt-5 max-w-[40ch] sm:mt-7 text-lead text-ediv-muted">
               Me chame para conversar sobre oportunidades, projetos ou tecnologia.
             </p>
           </Reveal>
 
-          <Reveal variant="line" className="mt-10 h-px bg-ediv-border lg:mt-12" />
-          <ul>
+          <Reveal variant="line" className="mt-8 h-px bg-ediv-border sm:mt-10 lg:mt-12" />
+          <ul className="@container">
             {links.map((link) => (
               <Reveal as="li" key={link.label} className="relative border-b border-ediv-border">
                 <div className="flex items-center gap-2 sm:gap-4">
                   <a
                     href={link.href}
                     {...(link.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                    className="group flex min-w-0 flex-1 items-center gap-3 py-5 after:absolute after:inset-0 after:content-[''] sm:gap-5"
+                    className="group flex min-w-0 flex-1 items-center gap-3 py-5 after:absolute after:inset-0 after:content-[''] sm:gap-5 sideways:gap-3"
                   >
-                    <span className="flex size-10 shrink-0 items-center justify-center rounded-full border border-ediv-border bg-ediv-graphic-surface transition-colors duration-300 group-hover:border-ediv-control-border group-hover:bg-ediv-primary group-hover:text-ediv-on-accent sm:size-12">
+                    <span className="flex size-10 shrink-0 items-center justify-center rounded-full border border-ediv-border bg-ediv-graphic-surface transition-colors duration-300 group-hover:border-ediv-control-border group-hover:bg-ediv-primary group-hover:text-ediv-on-accent @max-[14rem]:hidden sm:size-12">
                       {link.icon}
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className="block text-[1.35rem] font-[600] font-wide leading-tight tracking-[-0.015em]">
+                      <span className="block text-[1.35rem] font-[600] font-wide leading-tight tracking-[-0.015em] whitespace-nowrap">
                         {link.label}
                       </span>
                       <span className={cn("mt-0.5 block text-ediv-muted", !link.wrapDetail && "truncate")}>{link.detail}</span>
                     </span>
                     <ArrowUpRight
                       aria-hidden
-                      className="size-6 shrink-0 transition-transform duration-300 ease-out-expo group-hover:-translate-y-1 group-hover:translate-x-1"
+                      className={cn(
+                        "size-6 shrink-0 transition-transform duration-300 ease-out-expo group-hover:-translate-y-1 group-hover:translate-x-1",
+                        link.wrapDetail && "sideways:max-[44rem]:hidden @max-[16.4rem]:hidden",
+                      )}
                       strokeWidth={1.5}
                     />
                     {link.external ? <span className="sr-only"> (abre em nova aba)</span> : null}

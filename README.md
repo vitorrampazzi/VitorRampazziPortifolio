@@ -53,7 +53,7 @@ Campos vazios (`""` ou listas vazias) não aparecem no site. Assim dá para deix
 
 ### Adicionar um projeto
 
-1. Salve as imagens em `public/projects/<slug>/` (de preferência `.webp`): uma capa 16:10 (ex.: 2880×1800), uma tela de celular (ex.: 780×1688) e, se quiser, a página inteira e outras telas.
+1. Salve as imagens em `public/projects/<slug>/` (de preferência `.webp`): uma capa 16:10 (ex.: 2880×1800), uma tela de celular (ex.: 780×1688) e, se quiser, a página inteira e outras telas. Quem abre o portfólio no celular vê as versões de celular (`mobile`, `mobilePage` e a `mobile` de cada tela da galeria); sem elas, aparece a imagem de computador.
 2. Em [`projects.ts`](src/content/projects.ts), copie o objeto de um projeto e troque `slug`, textos, links e dimensões das imagens.
 3. Rode `npm run test` para validar os campos.
 

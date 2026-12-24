@@ -9,10 +9,13 @@ import { RingArt } from "./RingArt";
 import { TreeCanvas } from "./TreeCanvas";
 
 /**
- * Wraps the first sections of the home page with one continuous drawing.
- * On wide screens the ring stays pinned beside the text: it opens with the
- * portrait, turns it into a seed and grows one limb per layer of skills.
- * Narrow screens show the portrait in the hero and the tree above the skills.
+ * Wraps the first sections of the home page with one continuous drawing: the
+ * ring opens with the portrait, turns it into a seed and grows one limb per
+ * layer of skills.
+ *
+ * It stays pinned beside the text on wide screens and on phones held sideways.
+ * Everywhere else it is docked at the top, on a panel the text slides under
+ * (`.stage-*` in globals.css).
  */
 export function GrowthScene({ children }: { children: ReactNode }) {
   const rootRef = useRef<HTMLDivElement>(null);
@@ -39,15 +42,20 @@ export function GrowthScene({ children }: { children: ReactNode }) {
 
   return (
     <GrowthContext value={controls}>
-      <div ref={rootRef} className="relative overflow-x-clip">
-        <div className="pointer-events-none absolute inset-0 z-20 hidden lg:block">
-          <div className="container-site grid h-full grid-cols-12 gap-x-8">
-            <div className="col-span-6 col-start-7 h-full">
-              <div className="sticky top-[4.5rem] flex h-[calc(100svh-4.5rem)] items-center justify-center">
-                <div data-stage="pinned" className="stage w-[min(100%,38rem,100svh-10rem)]">
-                  <RingArt ground facts={about.facts.length} />
-                  <Portrait />
-                  <TreeCanvas labels />
+      <div ref={rootRef} className="growth-scene relative overflow-x-clip">
+        <div className="pointer-events-none absolute inset-0 z-20">
+          {/* Tells the header it is over the panel, until the panel leaves with the end of the scene. */}
+          <span aria-hidden="true" data-header-theme="stage" className="absolute inset-x-0 bottom-[var(--dock)] top-0" />
+          <div className="h-full side:container-site side:grid side:grid-cols-12 side:gap-x-8">
+            <div className="h-full side:col-span-6 side:col-start-7">
+              <div data-dock="" className="stage-dock">
+                <span aria-hidden="true" data-dock-panel="" className="stage-panel" />
+                <div data-dock-frame="" className="stage-frame">
+                  <div data-stage="" className="stage">
+                    <RingArt ground facts={about.facts.length} />
+                    <Portrait />
+                    <TreeCanvas />
+                  </div>
                 </div>
               </div>
             </div>
